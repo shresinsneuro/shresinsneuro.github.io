@@ -7,6 +7,7 @@ Plain HTML/CSS. No build step. Hosted on GitHub Pages.
 - `style.css` has the colors at the top under `:root`.
 - `posts/` holds one HTML file per blog post. Copy `siliguri.html` to start a new one.
 - `about.html` just forwards old links to the homepage.
+- `experience.html` is Work Experience: logos of the labs and ventures. Logos live in `images/logos/`; places without one show an empty box.
 - `brain.html` is My brain: a 3D model of my brain you can turn. `brain.js` draws `models/brain.glb` with three.js (loaded from a CDN).
 
 - `_build_books.py` does the same for Books.

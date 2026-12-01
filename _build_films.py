@@ -141,6 +141,7 @@ def head(title, css, wide=False):
   <aside class="side"><nav>
     <a href="{css[:-9]}index.html">About</a>
     <a href="{css[:-9]}work.html">Work</a>
+    <a href="{css[:-9]}experience.html">Work Experience</a>
     <a href="{css[:-9]}books.html">Books</a>
     <a href="{css[:-9]}films.html" class="on">Films</a>
     <a href="{css[:-9]}blog.html">Blog</a>
