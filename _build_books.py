@@ -25,6 +25,9 @@ BOOKS = [
     dict(slug="sapiens", title="Sapiens", by="Yuval Noah Harari", year="2011",
          about="A history of humankind, from foraging bands to empires and capitalism, built around the shared stories that let strangers cooperate.",
          take=""),
+    dict(slug="1984", title="1984", by="George Orwell", year="1949",
+         about="In a state that watches everyone and rewrites the past, a minor official named Winston Smith starts to think for himself, and falls in love.",
+         take=""),
 ]
 
 ROOT = os.path.dirname(os.path.abspath(__file__))

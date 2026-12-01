@@ -118,6 +118,10 @@ FILMS = [
          cast="Michael Johnston, Inde Navarrette, Cooper Tomlinson",
          plot="A hopeless romantic wishes for his longtime crush to fall in love with him, and the wish comes true in the worst possible way.",
          take=""),
+    dict(slug="salaam-bombay", title="Salaam Bombay!", by="Mira Nair", year="1988",
+         cast="Shafiq Syed, Hansa Vithal, Nana Patekar",
+         plot="A boy abandoned by a travelling circus ends up on the streets of Bombay, trying to earn enough to go home.",
+         take=""),
 ]
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
