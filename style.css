@@ -62,7 +62,7 @@ main li::before { content: "•"; position: absolute; left: 0; color: var(--gold
 }
 .viewer-close:hover, .viewer-close:focus-visible { opacity: 1; transform: scale(1.1); outline: none; }
 
-/* ---------- lists (work, books, films, blog) ---------- */
+/* ---------- lists (books, films, blog) ---------- */
 .list { display: flex; flex-direction: column; gap: 30px; }
 .item { display: grid; grid-template-columns: 70px 1fr; gap: 20px; align-items: start; }
 .item.flat { grid-template-columns: 1fr; }
@@ -198,37 +198,6 @@ a.item:hover img.thumb { transform: translateY(-3px); }
   .poster b { font-size: 13px; margin-top: 10px; }
 }
 
-/* ---------- Work: a culture of neurons (drawn by work.js) ---------- */
-.mindmap { position: relative; width: 100%; height: max(720px, calc(100vh - 150px)); }
-.mm-neurons { position: absolute; pointer-events: none; image-rendering: pixelated; }
-html:has(.mindmap), body:has(.mindmap) { overflow-x: clip; }  /* neurites may reach past the window edge */
-
-/* each cell body has an invisible round hit area; its card opens over it on hover or tap */
-.mm-node { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; cursor: pointer; outline: none; z-index: 1; -webkit-tap-highlight-color: transparent; }
-.mm-node:hover, .mm-node:focus { z-index: 5; }
-.mm-card {
-  position: absolute; left: 50%; top: 50%; width: 140px;
-  display: flex; flex-direction: column; align-items: center; gap: 9px;
-  padding: 10px 10px 12px; border-radius: 22px;
-  background: #141214; border: 1.5px solid #ffcf8a;
-  box-shadow: 0 0 0 1px rgba(255,140,70,.25), 0 0 26px rgba(255,130,60,.4);
-  opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(.35);
-  transition: opacity .22s, transform .28s cubic-bezier(.2,.9,.3,1.2);
-}
-.mm-node:hover .mm-card, .mm-node:focus .mm-card { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
-/* the picture square: an empty tile until a photo is added as <img class="mm-img" src="..."> */
-.mm-img { display: block; width: 100%; aspect-ratio: 1; border-radius: 15px; object-fit: cover; background: var(--c, #222); }
-.mm-card b { font-size: 13px; font-weight: 600; line-height: 1.25; text-align: center; color: #fff; overflow-wrap: break-word; }
-@media (max-width: 1180px) {
-  .mm-card { width: 118px; padding: 8px 7px 10px; border-radius: 18px; gap: 7px; }
-  .mm-img { border-radius: 12px; }
-  .mm-card b { font-size: 12px; }
-}
-@media (prefers-reduced-motion: reduce) { .mm-card { transition: opacity .2s; } }
-/* the menu sits above the neurons, which grow everywhere but its own little patch */
-body:has(.mindmap) .side { z-index: 10; }
-@media (max-width: 640px) { body:has(.mindmap) .side { position: relative; top: auto; } }
-
 /* ---------- My brain: rotatable 3D model (brain.js) ---------- */
 .brain-view {
   position: relative; width: 100%; height: min(78vh, 760px, 110vw); min-height: 320px;
@@ -240,15 +209,78 @@ body:has(.mindmap) .side { z-index: 10; }
 .brain-caption { font-size: 13px; text-align: center; margin-top: 8px; }
 
 /* ---------- Work Experience: two rows of logos ---------- */
-.xp-page { max-width: 1060px; }
+.xp-page { max-width: 1240px; }
 .xp-title { font-size: 22px; font-weight: 600; line-height: 1.2; margin-bottom: 40px; }
 .xp-page section { margin-bottom: 72px; }
 .xp-page h2 { font-size: 13px; font-weight: 500; color: var(--gold); padding-bottom: 10px; margin-bottom: 30px; border-bottom: 1px solid var(--line); }
-.xp-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 28px; }
+.xp-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px; }
 .xp-five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.xp { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.xp-logo { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 150px; height: 130px; margin-bottom: 14px; }
+/* each place sits in a clear square halo; the neurons (experience.js) grow around it */
+.xp {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  width: 100%; max-width: 206px; aspect-ratio: 1; justify-self: center; padding: 14px 8px 8px;
+  background: var(--bg);
+  border: 2px solid rgba(255, 60, 48, .6);  /* the red of the neurites */
+}
+.xp-logo { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 138px; height: 112px; margin-bottom: 10px; }
 .xp-logo img { display: block; max-width: 100%; max-height: 100%; }
-.xp-box { max-width: 130px; border: 1px solid #4a4743; border-radius: 2px; }  /* no logo yet */
+.xp-logo img[src$="msuea.svg"] { max-width: 70%; }
+.xp-box { max-width: 112px; background: var(--bg); border: 1px solid #6a655e; border-radius: 2px; }  /* no logo yet */
+.xp { transition: background-color .2s; }
+.xp:hover, .xp:focus-visible { background: #1d1d20; }
+/* no name under it: the logo sits in the middle, a little bigger */
+.xp:not(:has(b)) { justify-content: center; padding: 8px; }
+.xp:not(:has(b)) .xp-logo { max-width: 150px; height: 140px; margin: 0; }
 .xp b { font-size: 14px; font-weight: 500; line-height: 1.35; }
-@media (max-width: 860px) { .xp-row, .xp-five { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1300px) { .xp-five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .xp-row { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 620px; } }
+@media (max-width: 640px) { .xp-row { gap: 44px 28px; } .xp { padding: 10px 4px 2px; } .xp-logo { height: 80px; max-width: 116px; margin-bottom: 6px; } .xp-box { max-width: 80px; } .xp b { font-size: 13px; line-height: 1.25; } .xp:not(:has(b)) .xp-logo { max-width: 124px; height: 112px; } }
+
+/* the culture of neurons behind the page (drawn by experience.js). Raise the opacity for a brighter background */
+.xp-neurons { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; image-rendering: pixelated; opacity: .6; }
+
+/* ---------- photo gallery (Heltzer) ---------- */
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 32px; }
+.gallery a { display: block; overflow: hidden; border-radius: 2px; background: #1a1a1a; }
+.gallery a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.gallery img { display: block; width: 100%; height: 100%; aspect-ratio: 3 / 2; object-fit: cover; filter: brightness(.92); transition: filter .3s, transform .4s; }
+.gallery a:hover img { filter: none; transform: scale(1.02); }
+.gallery .g-wide { grid-column: 1 / -1; }
+.gallery .g-wide img { aspect-ratio: 16 / 9; }
+.gallery .g-tall { grid-row: span 2; }
+.gallery .g-tall img { aspect-ratio: auto; min-height: 100%; height: 0; object-position: 50% 45%; }
+
+/* ---------- Hobbies: a wall of small interactive widgets (hobbies.js) ---------- */
+.hobbies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: 18px; }
+.hb {
+  position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 22px; cursor: pointer; isolation: isolate;
+  background: var(--c, #151517); color: var(--ink, #fff); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  outline: 1px solid rgba(255,255,255,.07); outline-offset: -1px; transition: transform .25s, box-shadow .25s;
+}
+.hb-wide { grid-column: span 2; aspect-ratio: auto; }
+.hb:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(0,0,0,.5); }
+.hb:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.hb header { position: absolute; z-index: 2; left: 18px; right: 18px; top: 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; pointer-events: none; }
+.hb header b { font-size: 15px; font-weight: 600; }
+/* what each widget is doing, kept for screen readers only */
+main .hb-say { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hb-art, .hb-art > svg, .hb-art > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hb text { font-family: "Inter", sans-serif; }
+.hb-paper { position: absolute; inset: 0; padding: 62px 20px 44px 48px; font: 500 25px/30px "Caveat", cursive; color: #22336b; }
+.hb-paper::after { content: "|"; animation: hb-blink 1s steps(2) infinite; }
+@keyframes hb-blink { 50% { opacity: 0; } }
+.hb-era { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.hb-era > div { padding: 128px 24px 44px; font-size: 20px; font-weight: 500; line-height: 1.3; }
+.hb-era i { display: block; font-style: normal; font-size: 11px; letter-spacing: .1em; opacity: .75; margin-bottom: 6px; }
+.hb-era .us { background: linear-gradient(rgba(16,28,66,.9), rgba(16,28,66,.9)), repeating-linear-gradient(#b31942 0 22px, #fff 22px 44px); color: #fff; }
+.hb-era .in { background: linear-gradient(#ff9933 0 10px, #fff8ec 10px calc(100% - 10px), #138808 calc(100% - 10px)); color: #12305c; }
+.hb-year { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); display: flex; gap: 4px; }
+.hb-year u { text-decoration: none; display: block; width: 44px; height: 62px; border-radius: 6px; background: linear-gradient(#26262a 49%, #000 49% 51%, #1c1c20 51%); color: #fff; font-size: 42px; font-weight: 600; line-height: 62px; text-align: center; font-variant-numeric: tabular-nums; }
+.hb-year u.flip { animation: hb-flip .4s; }
+@keyframes hb-flip { 0% { transform: rotateX(-90deg); } }
+@media (max-width: 1100px) { .hobbies { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hb-wide { aspect-ratio: 2.05; } }
+@media (max-width: 640px) {
+  .hobbies { gap: 10px; } .hb { border-radius: 16px; } .hb header { left: 12px; right: 12px; top: 10px; } .hb header b { font-size: 13px; }   .hb-wide { aspect-ratio: 1.9; }
+  .hb-paper { font-size: 18px; line-height: 22px; padding: 54px 10px 30px 30px; } .hb-era > div { padding: 84px 12px 30px; font-size: 13px; } .hb-year u { width: 28px; height: 38px; line-height: 38px; font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) { .hb, .hb-year u.flip, .hb-paper::after { transition: none; animation: none; } }

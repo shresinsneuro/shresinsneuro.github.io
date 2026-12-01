@@ -47,11 +47,11 @@ def head(title, up, wide=False):
 <div class="wrap{' wide' if wide else ''}">
   <aside class="side"><nav>
     <a href="{up}index.html">About</a>
-    <a href="{up}work.html">Work</a>
     <a href="{up}experience.html">Work Experience</a>
     <a href="{up}books.html" class="on">Books</a>
     <a href="{up}films.html">Films</a>
     <a href="{up}blog.html">Blog</a>
+    <a href="{up}hobbies.html">Hobbies</a>
     <a href="{up}brain.html">My brain</a>
   </nav></aside>
 """
