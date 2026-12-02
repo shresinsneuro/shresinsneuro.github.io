@@ -208,7 +208,7 @@ a.item:hover img.thumb { transform: translateY(-3px); }
 .brain-status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; }
 .brain-caption { font-size: 13px; text-align: center; margin-top: 8px; }
 
-/* ---------- Work Experience: two rows of logos ---------- */
+/* ---------- Work: rows of logos ---------- */
 .xp-page { max-width: 1240px; }
 .xp-title { font-size: 22px; font-weight: 600; line-height: 1.2; margin-bottom: 40px; }
 .xp-page section { margin-bottom: 72px; }
@@ -238,6 +238,22 @@ a.item:hover img.thumb { transform: translateY(-3px); }
 
 /* the culture of neurons behind the page (drawn by experience.js). Raise the opacity for a brighter background */
 .xp-neurons { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; image-rendering: pixelated; opacity: .6; }
+
+/* icon on a Workflows and Agents box */
+.xp-flow { width: 92px; height: 92px; fill: none; stroke: var(--gold); stroke-width: 2.5; }
+@media (max-width: 640px) { .xp-flow { width: 72px; height: 72px; } }
+
+/* ---------- flowcharts (Biotech GTM): drawn 1280px wide, scaled to the page by flow.js ---------- */
+.flow-page { max-width: 1000px; min-width: 0; }
+.flow-page h2 { font-size: 13px; font-weight: 500; color: var(--gold); padding-bottom: 10px; margin: 28px 0 24px; border-bottom: 1px solid var(--line); }
+.flow { overflow-x: auto; background: #fff; border-radius: 2px; }
+.flow:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.flow-art { position: relative; width: 1280px; height: 2512px; background: #fff; color: #111; font-family: Montserrat, system-ui, sans-serif; }
+.fl-box { position: absolute; display: flex; align-items: center; justify-content: center; gap: 12px; text-align: center; background: #ddf5f9; border: 2px solid #111; color: #111; }
+.fl-box b { font-size: 17px; }
+.fl-sub { font-size: 14px; line-height: 20px; font-weight: 500; }
+.fl-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fl-pill { display: inline-block; margin: 6px 3px 0; padding: 1px 8px; background: #fff; border: 1.5px solid #111; border-radius: 999px; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
 
 /* ---------- photo gallery (Heltzer) ---------- */
 .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 32px; }

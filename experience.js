@@ -1,4 +1,4 @@
-// Work Experience: a culture of neurons behind the page, drawn like a fluorescence
+// Work: a culture of neurons behind the page, drawn like a fluorescence
 // micrograph and pixelated. The cells are scattered at random (a new arrangement on
 // every visit) and their neurites keep branching until they fill the page. They are
 // only a background: nothing to hover or click. They grow around the menu, the

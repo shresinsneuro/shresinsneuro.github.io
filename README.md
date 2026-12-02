@@ -6,9 +6,9 @@ Plain HTML/CSS. No build step. Hosted on GitHub Pages.
 - `books.html`, `films.html`, `blog.html` are the other pages. Look for `<!-- EDIT -->` comments.
 - `style.css` has the colors at the top under `:root`.
 - `posts/` holds one HTML file per blog post. Copy `siliguri.html` to start a new one.
-- `about.html` and `work.html` just forward old links (to the homepage and Work Experience).
-- `experience.html` is Work Experience: logos of the labs and ventures. Logos live in `images/logos/`; places without one show an empty box. `experience.js` draws the neurons in the background.
-- `experience/` holds pages opened from Work Experience (Heltzer). Their photos are in `images/heltzer/`; `viewer.js` opens them full screen.
+- `about.html` and `work.html` just forward old links (to the homepage and Work).
+- `experience.html` is Work: logos of the labs and ventures. Logos live in `images/logos/`; places without one show an empty box. `experience.js` draws the neurons in the background.
+- `experience/` holds pages opened from Work (Heltzer, Biotech GTM). Heltzer's photos are in `images/heltzer/`; `viewer.js` opens them full screen. `flow.js` fits the Biotech GTM flowchart to the page.
 - `brain.html` is My brain: a 3D model of my brain you can turn. `brain.js` draws `models/brain.glb` with three.js (loaded from a CDN).
 
 - `hobbies.html` is Hobbies: one small widget per hobby. `hobbies.js` draws and runs them.
