@@ -108,109 +108,6 @@
     } };
   };
 
-  /* ---------- fish keeping: a planted tank; click to feed ---------- */
-  W.aquarium = card => {
-    bg(card, "#0b4a5e");
-    const cv = document.createElement("canvas"), c = cv.getContext("2d"); card.art.append(cv);
-    // three big fish: len is half the body length, mouth is how close food must be to get eaten
-    const fish = [
-      { k: "arowana", x: 200, y: 92, vx: .7, vy: 0, len: 92, mouth: 15, home: 92, ph: 0, dir: 1, sp: 1.25 },
-      { k: "flowerhorn", x: 430, y: 170, vx: -.5, vy: 0, len: 46, mouth: 14, home: 178, ph: 2, dir: -1, sp: 1.1 },
-      { k: "parrot", x: 250, y: 205, vx: .5, vy: 0, len: 34, mouth: 12, home: 200, ph: 4, dir: 1, sp: 1 }
-    ];
-    const shrimp = Array.from({ length: 7 }, (_, i) => ({ x: 60 + i * 82 + rnd(-20, 20), y: rnd(268, 282), dir: pick([1, -1]), v: 0, wait: rnd(0, 3000), s: rnd(.8, 1.1), c: pick(["#e2342c", "#f0513f", "#d8222f", "#ff8a5c"]), ph: rnd(0, 6) }));
-    const path = (d, fill, stroke, w) => { const p = new Path2D(d); if (fill) { c.fillStyle = fill; c.fill(p); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = w || 1; c.stroke(p); } return p; };
-    const eye = (x, y, r, iris) => { c.fillStyle = iris; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = "#14110f"; c.beginPath(); c.arc(x + r * .1, y, r * .58, 0, 7); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(x + r * .3, y - r * .3, r * .2, 0, 7); c.fill(); };
-    const grad = (y0, y1, ...s) => { const g = c.createLinearGradient(0, y0, 0, y1); s.forEach((v, i) => g.addColorStop(i / (s.length - 1), v)); return g; };
-    // each one faces right, its middle at 0,0; w is how far the tail has swung (-1 to 1)
-    const draw = {
-      arowana(w, t) {                             // long and flat-backed, mouth tilted up, two barbels, fins set far back
-        const fin = grad(-26, 34, "#f0653a", "#b3202a");
-        path(`M-52-15Q-74-30 -88 ${-18 + w * 4}Q-84-8 -78-6Z`, fin); path(`M-34 17Q-58 38 -86 ${22 + w * 4}Q-84 10 -76 5Z`, fin);
-        path(`M-80 0Q-96 ${-16 + w * 9} -108 ${-9 + w * 12}Q-112 ${0 + w * 12} -108 ${10 + w * 12}Q-96 ${16 + w * 9} -80 2Z`, fin);
-        const body = path("M92-10Q60-20 10-19Q-40-18-84-5V6Q-40 19 8 21Q52 24 76 12Q88 4 92-10Z", grad(-20, 24, "#a5642a", "#e9b25a", "#ffe3a3", "#e98a4c"));
-        c.save(); c.clip(body); c.lineWidth = 1.5;
-        for (let r = 0; r < 4; r++) for (let x = -84; x < 58; x += 13) { c.strokeStyle = r ? "rgba(190,60,32,.75)" : "rgba(110,52,20,.6)"; c.beginPath(); c.arc(x + (r % 2) * 6.5, -11 + r * 9.5, 7, -1.5, 1.5); c.stroke(); c.fillStyle = "rgba(255,246,210,.28)"; c.beginPath(); c.arc(x + (r % 2) * 6.5, -12 + r * 9.5, 3.4, 0, 7); c.fill(); }
-        c.restore();
-        path("M60-16Q52 2 60 20Q50 8 49 0Q50-9 60-16Z", "rgba(160,70,24,.55)"); path("M91-9Q80 0 66 2", null, "#7a3a18", 1.8);
-        path(`M90-11Q102-20 ${108 + 2 * Math.sin(t / 300)} -30M92-9Q106-14 ${115 + 2 * Math.sin(t / 260)} -21`, null, "#f0a24a", 1.8);
-        path(`M50 12Q42 ${30 + w * 3} 22 ${34 + w * 4}Q34 22 40 14Z`, fin); path("M-6 19Q-12 29-22 30Q-18 23-16 19Z", fin); eye(73, -8, 5.2, "#ffd25e");
-      },
-      flowerhorn(w) {                             // the hump on the head, pearly flecks and a row of black flowers
-        const fin = grad(-40, 40, "#ff8a7a", "#c81f4a");
-        path(`M22-25Q-6-50-50-38Q-46-24-34-14Z`, fin); path("M8 24Q-16 46-48 34Q-44 20-34 12Z", fin);
-        path(`M-36-8Q-54 ${-22 + w * 7} -66 ${-16 + w * 9}Q-60 ${w * 9} -66 ${16 + w * 9}Q-54 ${22 + w * 7} -36 8Z`, fin);
-        const body = path("M46 4Q46-2 43-6Q50-32 28-36Q10-38 0-29Q-26-26-40-9V9Q-24 27 4 28Q32 28 46 4Z", grad(-36, 30, "#ff5a5f", "#ff8f70", "#ffc08a", "#ff9a8a"));
-        c.save(); c.clip(body);
-        for (let i = 0; i < 40; i++) { c.fillStyle = i % 2 ? "rgba(140,232,255,.75)" : "rgba(255,255,255,.7)"; c.beginPath(); c.arc(-38 + (i * 29) % 72, -24 + (i * 17) % 48, 1.25, 0, 7); c.fill(); }
-        [[-32, 5], [-21, 5.5], [-9, 6.5], [3, 5.5], [13, 4]].forEach(([x, r]) => { c.fillStyle = "#1a1216"; for (let a = 0; a < 5; a++) { c.beginPath(); c.arc(x + r * .55 * Math.cos(a * 1.257), -1 + r * .55 * Math.sin(a * 1.257), r * .52, 0, 7); c.fill(); } });
-        c.restore();
-        c.fillStyle = "rgba(255,255,255,.3)"; c.beginPath(); c.ellipse(26, -29, 10, 4, -.2, 0, 7); c.fill();
-        path("M45 4Q40 10 33 9", null, "#8f1530", 2); path(`M14 6Q4 ${14 + w * 3} -2 ${8 + w * 4}Q2 2 12 1Z`, "#ffb199"); path("M16 25Q10 40 0 42Q4 32 6 27Z", fin); eye(30, -8, 5.4, "#ff3b30");
-      },
-      parrot(w) {                                 // blood parrot: round and orange, with the little beak that never quite closes
-        const fin = grad(-34, 34, "#ff9a3d", "#f2541b");
-        path("M14-24Q-8-42-36-27Q-32-16-24-10Z", fin); path("M6 23Q-12 40-34 27Q-32 16-24 9Z", fin);
-        path(`M-24-7Q-40 ${-18 + w * 6} -50 ${-12 + w * 8}Q-45 ${w * 8} -50 ${12 + w * 8}Q-40 ${18 + w * 6} -24 7Z`, fin);
-        path("M36-1Q32-9 26-15Q20-27 0-28Q-22-24-28-8V8Q-20 25 2 27Q26 25 32 6L36 3L31 1Z", grad(-28, 28, "#ff6a1f", "#ff8a33", "#ffb45e"));
-        c.strokeStyle = "rgba(200,70,10,.35)"; c.lineWidth = 1.2; for (let r = 0; r < 4; r++) for (let x = -18; x < 14; x += 8) { c.beginPath(); c.arc(x + (r % 2) * 4, -13 + r * 9, 4, -1.3, 1.3); c.stroke(); }
-        path("M36-1L31 1L36 3", null, "#a8380b", 1.8); path("M22-12Q16 2 20 14", null, "rgba(190,60,10,.5)", 1.6); path(`M8 4Q-4 ${12 + w * 3} -8 ${5 + w * 4}Q-4 0 6-1Z`, "#ffc27a"); path("M12 24Q8 36 0 37Q3 29 4 25Z", fin); eye(22, -9, 5.8, "#ffe9a8");
-      },
-      shrimp(s, t) {
-        const k = s.v ? Math.sin(t / 60 + s.ph) : 0;
-        c.lineCap = "round";
-        for (let i = 0; i < 5; i++) path(`M${6 - i * 3.6} 3L${8 - i * 3.8 + k * (i % 2 ? 1.6 : -1.6)} 8`, null, s.c, 1);
-        path(`M14-3Q${24} ${-9 + Math.sin(t / 300 + s.ph)} 33-7M14-2Q25-3 ${32} ${2 + Math.sin(t / 340 + s.ph) * 2}`, null, s.c, .9);
-        path("M-17 4L-25 1L-24 7Z", s.c); path("M15-3Q8-8-2-7Q-14-6-18 4Q-14 6-9 4Q0 4 10 4Q15 2 15-3Z", s.c);
-        path("M3-7Q1-1 3 4M-4-7Q-7-1-5 4M-10-4Q-13 0-11 4", null, "rgba(255,255,255,.55)", 1.1); path("M14-4L20-7", null, s.c, 1.4); c.fillStyle = "#14110f"; c.beginPath(); c.arc(12.5, -3.6, 1.3, 0, 7); c.fill();
-      }
-    };
-    const plants = Array.from({ length: 26 }, () => ({ x: rnd(6, 612), h: rnd(40, 130), c: pick(["#2f9e57", "#55b948", "#1f7f5a", "#b8452f"]), ph: rnd(0, 6) }));
-    const bub = Array.from({ length: 16 }, () => ({ x: 560 + rnd(-8, 8), y: rnd(0, 270), r: rnd(1.5, 4) }));
-    let food = [], ate = 0, mouse = null;
-    card.say("Click to feed them");
-    return {
-      poke(x, y) { for (let i = 0; i < 6; i++) food.push({ x: x + rnd(-18, 18), y: Math.min(y, 120) + rnd(-8, 8) }); },
-      move(x, y) { mouse = { x, y }; }, leave() { mouse = null; },
-      tick(t, dt) {
-        const w = card.clientWidth, h = card.clientHeight, d = devicePixelRatio || 1;
-        if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
-        const s = Math.max(w / 618, h / 300) * d; c.setTransform(s, 0, 0, s, (w * d - 618 * s) / 2, (h * d - 300 * s) / 2);
-        const g = c.createLinearGradient(0, 0, 0, 300); g.addColorStop(0, "#1793a8"); g.addColorStop(1, "#073646"); c.fillStyle = g; c.fillRect(-50, -50, 720, 400);
-        c.fillStyle = "rgba(255,255,255,.05)"; for (let i = 0; i < 5; i++) { const x = 60 + i * 130 + 14 * Math.sin(t / 1600 + i); c.beginPath(); c.moveTo(x, -10); c.lineTo(x + 34, -10); c.lineTo(x - 20, 300); c.lineTo(x - 100, 300); c.fill(); }
-        c.lineCap = "round";
-        plants.forEach(p => { c.strokeStyle = p.c; c.lineWidth = 6; c.beginPath(); c.moveTo(p.x, 282); const q = 12 * Math.sin(t / 1100 + p.ph); c.quadraticCurveTo(p.x - q, 282 - p.h / 2, p.x + q, 282 - p.h); c.stroke(); });
-        c.fillStyle = "#4b3a2c"; c.beginPath(); c.ellipse(200, 288, 70, 26, 0, 0, 7); c.fill(); c.fillStyle = "#6a5647"; c.beginPath(); c.ellipse(180, 282, 34, 18, 0, 0, 7); c.fill();
-        c.fillStyle = "#e0c08a"; c.beginPath(); c.moveTo(-50, 280); for (let x = -50; x < 680; x += 40) c.quadraticCurveTo(x + 20, 270 + (x % 80 ? 4 : 0), x + 40, 280); c.lineTo(680, 360); c.lineTo(-50, 360); c.fill();
-        bub.forEach(b => { b.y -= dt * .05; if (b.y < -5) b.y = 272; c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 1.2; c.beginPath(); c.arc(b.x + 5 * Math.sin(b.y / 16), b.y, b.r, 0, 7); c.stroke(); });
-        food.forEach(f => { f.y = Math.min(276, f.y + dt * .02); c.fillStyle = "#ffb65c"; c.beginPath(); c.arc(f.x, f.y, 2.4, 0, 7); c.fill(); });
-        fish.forEach(f => {
-          let ax = Math.sin(t / 1400 + f.ph) * .0012, ay = Math.sin(t / 900 + f.ph * 2) * .0006;
-          const mx = f.x + f.dir * f.len * .9, my = f.y - (f.k === "arowana" ? 9 : 2);      // the mouth does the eating
-          let best = null, bd = 1e9; food.forEach(p => { if (p.y > 262) return; const q = Math.hypot(p.x - mx, p.y - my); if (q < bd) { bd = q; best = p; } });
-          if (best) { ax += clamp((best.x - f.x) / 60, -1, 1) * .0026; ay += clamp((best.y - my) / 40, -1, 1) * .0024; if (bd < f.mouth) { food.splice(food.indexOf(best), 1); ate++; card.say(`${ate} pellet${ate > 1 ? "s" : ""} eaten`); } }
-          else { ay += (f.home - f.y) * .00002; if (mouse && Math.hypot(mouse.x - f.x, mouse.y - f.y) < 170) ax += Math.sign(mouse.x - f.x) * .0004; }
-          fish.forEach(o => { if (o === f) return; const q = Math.hypot(o.x - f.x, (o.y - f.y) * 2) || 1; if (q < 120) { ay += (f.y - o.y || 1) / q * .0013; ax += (f.x - o.x) / q * .0006; } });
-          if (f.x < f.len + 14) ax += .003; if (f.x > 604 - f.len) ax -= .003; if (f.y < 74) ay += .003; if (f.y > 236) ay -= .004;
-          f.vx = clamp((f.vx + ax * dt) * .985, -1.7, 1.7) ; f.vy = clamp((f.vy + ay * dt) * .96, -.8, .8);
-          if (Math.abs(f.vx) < .22) f.vx += f.dir * .012;
-          if (f.vx * f.dir < -.16) f.dir = -f.dir;                    // turn round
-          f.face = (f.face === undefined ? f.dir : f.face) + (f.dir - (f.face === undefined ? f.dir : f.face)) * .12;
-          const q = dt / 16 * (calm ? .2 : f.sp); f.x = clamp(f.x + f.vx * q, f.len * .6, 618 - f.len * .6); f.y += f.vy * q;
-          c.save(); c.translate(f.x, f.y); c.scale(Math.abs(f.face) < .12 ? .12 * f.dir : f.face, 1); c.rotate(clamp(f.vy * .16, -.2, .2)); draw[f.k](Math.sin(t / (f.k === "arowana" ? 260 : 190) + f.ph), t); c.restore();
-        });
-        shrimp.forEach(s => {                                           // they potter about, and clean up whatever sinks
-          const p = food.filter(o => o.y > 262).sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0];
-          if (p && Math.abs(p.x - s.x) < 150) { s.dir = p.x < s.x ? -1 : 1; s.v = .045; if (Math.abs(p.x - s.x) < 8) { food.splice(food.indexOf(p), 1); card.say("The shrimp got one"); } }
-          else { s.wait -= dt; if (s.wait < 0) { s.v = s.v ? 0 : rnd(.012, .026); if (s.v) s.dir = pick([1, -1]); s.wait = rnd(900, 3200); } }
-          s.x += s.dir * s.v * dt * (calm ? .2 : 1); if (s.x < 20) s.dir = 1; if (s.x > 598) s.dir = -1;
-          c.save(); c.translate(s.x, s.y - (s.v ? Math.abs(Math.sin(t / 90 + s.ph)) : 0)); c.scale(s.dir * s.s, s.s); draw.shrimp(s, t); c.restore();
-        });
-        c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 2; c.beginPath(); for (let x = -50; x < 680; x += 12) c.lineTo(x, 46 + 2 * Math.sin(x / 30 + t / 500)); c.stroke();
-      }
-    };
-  };
-
   /* ---------- sailing: move the wind around the boat ---------- */
   W.sail = card => {
     bg(card, "#bfe3f2", "#10304a");
@@ -236,45 +133,6 @@
         ar.setAttribute("transform", `rotate(${180 - a})`);
         const k = calm ? 0 : t; v1.setAttribute("d", wave(212, 4, 420, -k)); v2.setAttribute("d", wave(242, 6, 300, -k));
         card.say(`${p[0]} · ${p[1].toFixed(1)} kn`);
-      }
-    };
-  };
-
-  /* ---------- fishing: wait for the bite ---------- */
-  W.fish = card => {
-    bg(card, "#f6b667", "#4a2408");
-    const $ = svg(card, `
-      <rect width="300" height="300" fill="#f9c784"/><circle cx="206" cy="112" r="38" fill="#ffe9b0"/><path d="M-10 122Q60 84 130 118T310 104V150H-10Z" fill="#7a5a6b"/>
-      <rect y="140" width="300" height="160" fill="#20647a"/><rect y="140" width="300" height="5" fill="#f9d9a0" opacity=".6"/>
-      <path d="M0 168H92" stroke="#5a3518" stroke-width="13"/><path d="M20 168V300M74 168V300" stroke="#43270f" stroke-width="9"/>
-      <g><path d="M36 160V136M50 160V136" stroke="#4b3b31" stroke-width="10" stroke-linecap="round"/><rect x="28" y="98" width="30" height="44" rx="10" fill="#1d5a3c"/><circle cx="43" cy="84" r="14" fill="#a3683f"/><path d="M26 80Q30 62 46 66Q58 68 58 80H68" fill="#c8b88a" stroke="#4a2408" stroke-width="2"/><path d="M50 108L76 112" stroke="#1d5a3c" stroke-width="10" stroke-linecap="round"/></g>
-      <path class="rd" fill="none" stroke="#3a1d08" stroke-width="3.5" stroke-linecap="round"/><path class="ln" fill="none" stroke="#fff" stroke-width="1.2"/>
-      <g class="sh" fill="#0d3b4a"></g><g class="bb"><circle r="8" fill="#fff" stroke="#4a2408" stroke-width="1.5"/><path d="M-8 0A8 8 0 0 1 8 0Z" fill="#e2483d" stroke="#4a2408" stroke-width="1.5"/></g><g class="ct" opacity="0"></g><text class="bang" x="198" y="122" font-size="34" font-weight="700" fill="#e2483d" opacity="0">!</text>`);
-    const bb = $(".bb"), ln = $(".ln"), rd = $(".rd"), sh = $(".sh"), ct = $(".ct"), bang = $(".bang");
-    const F = [["Bluegill", 5, 10, "#5b84b1"], ["Largemouth bass", 10, 22, "#6f8f3d"], ["Walleye", 12, 27, "#b99a3c"], ["Yellow perch", 6, 12, "#e0b02f"], ["Old boot", 11, 11, "#6b4a2b"]];
-    let st = "idle", at = 0, best = 0;
-    sh.innerHTML = [0, 1, 2].map(i => `<path data-i="${i}" d="M-16 0Q0-9 16 0Q0 9-16 0L-26-7V7Z"/>`).join("");
-    const shadows = [...sh.children];
-    card.say("Click to cast");
-    return {
-      poke() {
-        const now = performance.now();
-        if (st === "idle" || st === "caught") { st = "wait"; at = now + rnd(1600, 4200); ct.setAttribute("opacity", 0); card.say("Patience..."); }
-        else if (st === "bite") {
-          const f = pick(F), len = Math.round(rnd(f[1], f[2])); st = "caught";
-          if (f[0] !== "Old boot") best = Math.max(best, len);
-          ct.innerHTML = f[0] === "Old boot" ? `<path d="M-14-24H8V4H26Q34 8 32 18H-14Z" fill="${f[3]}" stroke="#4a2408" stroke-width="3"/>` : `<g transform="rotate(-70)"><path d="M-30 0Q0-20 34 0Q0 20-30 0L-50-14V14Z" fill="${f[3]}" stroke="#4a2408" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="-3" r="3" fill="#111"/><path d="M8-9q5 9 0 18" stroke="#4a2408" stroke-width="2" fill="none"/></g>`;
-          ct.setAttribute("opacity", 1); card.say(f[0] === "Old boot" ? "An old boot. Cast again." : `${f[0]}, ${len} in. Best today: ${best} in.`);
-        } else if (st === "wait") { st = "idle"; card.say("Too soon. It swam off."); }
-      },
-      tick(t) {
-        if (st === "wait" && t > at) { st = "bite"; at = t + 1300; card.say("Bite! Click now!"); }
-        if (st === "bite" && t > at) { st = "idle"; card.say("Got away. Cast again."); }
-        const out = st === "wait" || st === "bite", bx = out ? 200 : st === "caught" ? 168 : 152, by = out ? 144 + (st === "bite" ? 10 + 5 * Math.sin(t / 45) : 2.5 * Math.sin(t / 420)) : st === "caught" ? 96 : 120 + 3 * Math.sin(t / 500);
-        const tip = st === "bite" || st === "caught" ? [140, 84] : [146, 60];
-        bb.setAttribute("transform", `translate(${bx} ${by})`); rd.setAttribute("d", `M72 114Q116 88 ${tip[0]} ${tip[1]}`); ln.setAttribute("d", `M${tip[0]} ${tip[1]}Q${(tip[0] + bx) / 2} ${(tip[1] + by) / 2 + (out && st !== "bite" ? 12 : 0)} ${bx} ${by - 8}`);
-        ct.setAttribute("transform", `translate(${bx} ${by + 44}) rotate(${8 * Math.sin(t / 160)})`); bang.setAttribute("opacity", st === "bite" ? 1 : 0);
-        shadows.forEach((s, i) => { const x = (t / (34 + i * 12) + i * 130) % 380 - 40; s.setAttribute("transform", st === "bite" && !i ? "translate(196 172) rotate(-60)" : `translate(${i % 2 ? 300 - x : x} ${196 + i * 28}) scale(${i % 2 ? -1 : 1} 1)`); });
       }
     };
   };
@@ -320,57 +178,6 @@
         const y = 218 - p * 108; set(cl, { y, height: 226 - y }); gy.setAttribute("transform", `translate(0 ${p >= 1 ? 88 : y - 17})`);
         hd.setAttribute("transform", `translate(${on && p < 1 ? 150 + 74 * Math.sin(t / 190) : p >= 1 ? 70 : 150} 0)`); pg.setAttribute("width", 192 * p);
         card.say(p >= 1 ? "Done. Click to print another brain" : on ? `My brain · layer ${Math.floor(p * 240)} of 240` : "Paused");
-      }
-    };
-  };
-
-  /* ---------- history: two countries, one year at a time ---------- */
-  W.history = card => {
-    bg(card, "#111");
-    const E = [[1757, "The French and Indian War is being fought", "Battle of Plassey: the East India Company takes Bengal"], [1776, "Declaration of Independence", "First Anglo-Maratha War under way"], [1857, "Dred Scott decision", "The great rebellion begins at Meerut"], [1919, "Congress passes the 19th Amendment", "Jallianwala Bagh massacre in Amritsar"], [1930, "The Great Depression deepens", "Gandhi walks to Dandi: the Salt March"], [1947, "The Truman Doctrine", "Independence and Partition"], [1950, "US troops enter the Korean War", "The Constitution takes effect on 26 January"], [1964, "Civil Rights Act", "Nehru dies after 17 years as prime minister"], [1969, "Apollo 11 lands on the Moon", "ISRO is founded"]];
-    card.art.innerHTML = `<div class="hb-era"><div class="us"><i>UNITED STATES</i><span></span></div><div class="in"><i>INDIA</i><span></span></div></div><div class="hb-year">${"<u></u>".repeat(4)}</div>`;
-    const u = [...card.art.querySelectorAll("u")], [a, b] = card.art.querySelectorAll("span"); let i = 5;
-    const show = () => { String(E[i][0]).split("").forEach((c, k) => { if (u[k].textContent !== c) { u[k].textContent = c; u[k].classList.remove("flip"); void u[k].offsetWidth; u[k].classList.add("flip"); } }); a.textContent = E[i][1]; b.textContent = E[i][2]; };
-    show(); card.say("Click for another year");
-    return { poke(x) { i = (i + (x < 309 && x >= 0 ? E.length - 1 : 1)) % E.length; show(); card.say(""); } };
-  };
-
-  /* ---------- Spartan Stadium: start the wave ---------- */
-  W.stadium = card => {
-    bg(card, "#0d2a22");
-    let seats = ""; const P = [];
-    for (let r = 0; r < 8; r++) for (let k = 0; k < 58; k++) { const x = 8 + k * 10.6 + (r % 2) * 5, y = 118 + r * 13 - Math.pow((x - 309) / 309, 2) * (30 - r * 2.5); P.push([x, y]); seats += `<g><rect x="${(x - 3.6).toFixed(1)}" y="${y.toFixed(1)}" width="7.2" height="11" rx="2.5" fill="${pick(["#18453b", "#fff", "#1f6b50", "#fff", "#0f8a5f"])}"/><circle cx="${x.toFixed(1)}" cy="${(y - 3).toFixed(1)}" r="3.3" fill="${pick(["#f3c7a0", "#c98a5a", "#a3683f", "#7a4a2c", "#e0a878"])}"/></g>`; }
-    const $ = svg(card, `<defs><linearGradient id="nt" x2="0" y2="1"><stop stop-color="#071a1c"/><stop offset="1" stop-color="#1d5a48"/></linearGradient></defs><rect width="618" height="300" fill="url(#nt)"/>
-      ${[70, 548].map(x => `<path d="M${x} 120V56" stroke="#55665f" stroke-width="6"/><rect x="${x - 36}" y="40" width="72" height="22" rx="4" fill="#223a33"/>${[0, 1, 2, 3, 4].map(i => `<circle cx="${x - 26 + i * 13}" cy="51" r="5" fill="#fffbe0"/>`).join("")}<path d="M${x - 36} 62L${x - 120} 300H${x + 120}L${x + 36} 62Z" fill="#fffbe0" opacity=".06"/>`).join("")}
-      <path d="M0 84Q309 116 618 84V250H0Z" fill="#8d9a98"/><g class="st">${seats}</g>
-      <path d="M0 232H618V300H0Z" fill="#2f9a48"/>${Array.from({ length: 11 }, (_, i) => `<path d="M${309 + (i - 5) * 52} 232L${309 + (i - 5) * 78} 300" stroke="#fff" stroke-width="2" opacity=".8"/>`).join("")}<text x="309" y="280" font-size="46" font-weight="700" fill="#fff" text-anchor="middle" transform="translate(0 84) scale(1 .7)">S</text>
-      <rect x="216" y="34" width="186" height="56" rx="6" fill="#06110e" stroke="#18453b" stroke-width="5"/><text class="sb" x="309" y="70" font-size="23" font-weight="700" fill="#ffd23f" text-anchor="middle">GO GREEN</text>`, 618);
-    const g = [...$(".st").children], sb = $(".sb"); let w = -400, green = true;
-    card.say("Click to start the wave");
-    return {
-      poke(x) { w = -60; green = !green; sb.textContent = green ? "GO GREEN" : "GO WHITE"; sb.setAttribute("fill", green ? "#ffd23f" : "#fff"); card.say(green ? "Go Green!" : "Go White!"); },
-      tick(t, dt) {
-        if (w > 700) return; w += dt * .42;
-        if (w < -100) { w = 701; return; }
-        g.forEach((e, i) => { const q = Math.abs(P[i][0] - w), up = q < 70 ? Math.cos(q / 70 * Math.PI / 2) * 9 : 0; if (up || e.up) { e.up = up; e.setAttribute("transform", `translate(0 ${-up})`); } });
-      }
-    };
-  };
-
-  /* ---------- Bruno: watches your pointer, and roars ---------- */
-  W.bruno = card => {
-    bg(card, "#4e3629");
-    const $ = svg(card, `<circle cx="150" cy="176" r="122" fill="#c00404"/><circle cx="150" cy="176" r="112" fill="none" stroke="#fff" stroke-width="3"/><g transform="translate(142 262) scale(.66)"><g class="br"><ellipse cx="0" cy="6" rx="112" ry="26" fill="#000" opacity=".2"/><path d="M-66-96Q-78-30-66-6H-10Q-6-40 0-48Q6-40 10-6H66Q78-30 66-96Z" fill="#7b4a28" stroke="#1b2030" stroke-width="3"/><ellipse cx="-42.0" cy="-2.0" rx="38.0" ry="17.0" fill="#94602f" stroke="#1b2030" stroke-width="3"/><ellipse cx="42.0" cy="-2.0" rx="38.0" ry="17.0" fill="#94602f" stroke="#1b2030" stroke-width="3"/><path d="M-56-8v10" stroke="#1b2030" stroke-width="2.4"/><path d="M-44-8v10" stroke="#1b2030" stroke-width="2.4"/><path d="M-32-8v10" stroke="#1b2030" stroke-width="2.4"/><path d="M30-8v10" stroke="#1b2030" stroke-width="2.4"/><path d="M42-8v10" stroke="#1b2030" stroke-width="2.4"/><path d="M54-8v10" stroke="#1b2030" stroke-width="2.4"/><path d="M-66.0,-158.0 -100.0,-118.0 -86.0,-76.0" fill="none" stroke="#1b2030" stroke-width="40.4"/><path d="M-66.0,-158.0 -100.0,-118.0 -86.0,-76.0" fill="none" stroke="#7b4a28" stroke-width="38"/><path d="M-66.0,-158.0 -94.0,-126.0" fill="none" stroke="#1b2030" stroke-width="42.4"/><path d="M-66.0,-158.0 -94.0,-126.0" fill="none" stroke="#fff" stroke-width="40"/><path d="M-92.0,-128.0 -99.0,-116.0" fill="none" stroke="#1b2030" stroke-width="43.4"/><path d="M-92.0,-128.0 -99.0,-116.0" fill="none" stroke="#c00404" stroke-width="41"/><circle cx="-84.0" cy="-66.0" r="24.0" fill="#7b4a28" stroke="#1b2030" stroke-width="3"/><path d="M-72-168Q0-196 72-168Q92-110 80-68Q0-48-80-68Q-92-110-72-168Z" fill="#fff" stroke="#1b2030" stroke-width="3"/><path d="M-80-68Q0-48 80-68L82-84Q0-62-82-84Z" fill="#c00404" stroke="#1b2030" stroke-width="2.4"/><path d="M-88-126Q0-104 88-126L88-98Q0-76-88-98Z" fill="#4e3629" stroke="#1b2030" stroke-width="2"/><text x="0.0" y="-90.0" font-size="25" font-weight="800" fill="#fff" text-anchor="middle">BROWN</text><g class="wavearm"><g transform="translate(64 -160)"><path d="M0.0,0.0 44.0,-34.0 58.0,-84.0" fill="none" stroke="#1b2030" stroke-width="40.4"/><path d="M0.0,0.0 44.0,-34.0 58.0,-84.0" fill="none" stroke="#7b4a28" stroke-width="38"/><path d="M0.0,0.0 34.0,-26.0" fill="none" stroke="#1b2030" stroke-width="42.4"/><path d="M0.0,0.0 34.0,-26.0" fill="none" stroke="#fff" stroke-width="40"/><path d="M26.0,-20.0 36.0,-27.0" fill="none" stroke="#1b2030" stroke-width="43.4"/><path d="M26.0,-20.0 36.0,-27.0" fill="none" stroke="#c00404" stroke-width="41"/><circle cx="60.0" cy="-94.0" r="26.0" fill="#7b4a28" stroke="#1b2030" stroke-width="3"/><ellipse cx="62.0" cy="-90.0" rx="12.0" ry="10.0" fill="#d9a86c" stroke="#1b2030" stroke-width="2"/><circle cx="46.0" cy="-104.5" r="5.0" fill="#d9a86c" stroke="#1b2030" stroke-width="1.6"/><circle cx="60.0" cy="-108.0" r="5.0" fill="#d9a86c" stroke="#1b2030" stroke-width="1.6"/><circle cx="74.0" cy="-104.5" r="5.0" fill="#d9a86c" stroke="#1b2030" stroke-width="1.6"/></g></g><circle cx="-58.0" cy="-282.0" r="24.0" fill="#7b4a28" stroke="#1b2030" stroke-width="3"/><circle cx="58.0" cy="-282.0" r="24.0" fill="#7b4a28" stroke="#1b2030" stroke-width="3"/><circle cx="-58.0" cy="-281.0" r="12.0" fill="#d9a86c" stroke="#1b2030" stroke-width="2"/><circle cx="58.0" cy="-281.0" r="12.0" fill="#d9a86c" stroke="#1b2030" stroke-width="2"/><path d="M0-306Q82-306 82-234Q82-166 0-166Q-82-166-82-234Q-82-306 0-306Z" fill="#7b4a28" stroke="#1b2030" stroke-width="3"/><path d="M-58-284Q-30-302 8-300" stroke="#a9713e" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="0.0" cy="-206.0" rx="46.0" ry="35.0" fill="#d9a86c" stroke="#1b2030" stroke-width="2.6"/><path d="M-17-232Q0-240 17-232Q14-214 0-212Q-14-214-17-232Z" fill="#1c130d"/><path d="M-9-231q6-3 12-1" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M0-212V-202M-26-203Q-13-188 0-201Q13-188 26-203" stroke="#1b2030" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-13-194Q0-174 13-194Q0-188-13-194Z" fill="#e0526a" stroke="#1b2030" stroke-width="2"/><g class="blink"><ellipse cx="-32" cy="-246" rx="13" ry="15" fill="#fff" stroke="#1b2030" stroke-width="2.4"/><circle cx="-30" cy="-244" r="8" fill="#1c130d"/><circle cx="-27" cy="-248" r="3" fill="#fff"/></g><g class="blink"><ellipse cx="32" cy="-246" rx="13" ry="15" fill="#fff" stroke="#1b2030" stroke-width="2.4"/><circle cx="34" cy="-244" r="8" fill="#1c130d"/><circle cx="37" cy="-248" r="3" fill="#fff"/></g><path d="M-48-270q14-9 28-2M20-272q14-7 28 2" stroke="#3d2314" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-60-176Q0-148 60-176L64-160Q0-130-64-160Z" fill="#c00404" stroke="#1b2030" stroke-width="2.6"/><path d="M-44-152l-12 48 26-6 4-40Z" fill="#c00404" stroke="#1b2030" stroke-width="2.6"/><path d="M-50-124l24-3" stroke="#fff" stroke-width="5"/></g></g><g class="ro" opacity="0"><path d="M18 70H108Q116 70 116 78V104Q116 112 108 112H98L106 128L80 112H18Q10 112 10 104V78Q10 70 18 70Z" fill="#fff" stroke="#14161f" stroke-width="3"/><text x="63" y="98" font-size="20" font-weight="700" fill="#c00404" text-anchor="middle">ROAR!</text></g>`);
-    const eyes = [...card.art.querySelectorAll(".blink")].map(b => [...b.querySelectorAll("circle")]), arm = $(".wavearm"), br = $(".br"), ro = $(".ro"); let m = [150, 150], roar = 0;
-    card.say("Click him. Gently.");
-    return {
-      move(x, y) { m = [x, y]; }, leave() { m = [150, 150]; },
-      poke() { roar = 1300; card.say("Ever True"); },
-      tick(t, dt) {
-        roar = Math.max(0, roar - dt);
-        const dx = clamp((m[0] - 142) / 30, -5, 5), dy = clamp((m[1] - 100) / 30, -5, 5); eyes.flat().forEach(c => c.setAttribute("transform", `translate(${dx - 2} ${dy - 1})`));
-        arm.setAttribute("transform", `rotate(${calm ? 0 : (roar ? 12 : 8) * Math.sin(t / (roar ? 70 : 260))} 64 -160)`);
-        br.setAttribute("transform", roar && !calm ? `translate(${2 * Math.sin(t / 20)} 0) scale(1.03)` : ""); ro.setAttribute("opacity", roar ? 1 : 0);
       }
     };
   };
@@ -435,17 +242,6 @@
     };
   };
 
-  /* ---------- writing: lines from the blog, in a journal ---------- */
-  W.journal = card => {
-    bg(card, "#fdf8e7", "#5b4636");
-    // EDIT: the lines that get written in the journal
-    const Q = ["When I was a child, I never knew how fast I would become twenty-one.", "In this mysterious passage of life, I sympathize with crows.", "I am a casualty of military nomadism.", "I have realized that life is change.", "Hardwired by evolution to survive, they thrive through ingenuity."];
-    const $ = svg(card, `<rect width="300" height="300" fill="#fdf8e7"/>${Array.from({ length: 9 }, (_, i) => `<path d="M0 ${56 + i * 30 * 300 / 290}H300" stroke="#bcd3ea" stroke-width="1.4"/>`).join("")}<path d="M38 0V300" stroke="#e88" stroke-width="1.6"/>${[60, 150, 240].map(y => `<circle cx="18" cy="${y}" r="7" fill="#0b0b0c"/>`).join("")}`);
-    const p = document.createElement("div"); p.className = "hb-paper"; card.art.append(p); let i = 0, n = 0, next = 0;
-    card.say("From my blog. Click to turn the page");
-    return { poke() { i = (i + 1) % Q.length; n = 0; p.textContent = ""; }, tick(t) { if (n < Q[i].length && t > next) { n = calm ? Q[i].length : n + 1; p.textContent = Q[i].slice(0, n); next = t + rnd(28, 85); } } };
-  };
-
   /* ---------- pet rats: one on the wheel, one after your pointer ---------- */
   W.rats = card => {
     bg(card, "#e9dcc3", "#4a3421");
@@ -466,6 +262,122 @@
         ft[0].setAttribute("d", f(0, 45)); ft[1].setAttribute("d", mv ? f(0, 60) : "M-16 0v5M14 0v5");
         r2.setAttribute("transform", `translate(${x} ${262 + (mv ? Math.abs(Math.sin(t / 70)) * -3 : 0)}) scale(${dir} 1)`);
         ch.innerHTML = bits.map(b => `<path d="M${b.x - 13} ${b.y + 6}H${b.x + 13}V${b.y - 4}L${b.x - 13} ${b.y - 9}Z" fill="#ffd23f" stroke="#2b211a" stroke-width="2"/><circle cx="${b.x - 3}" cy="${b.y}" r="2.4" fill="#d9a21b"/><circle cx="${b.x + 6}" cy="${b.y + 2}" r="1.8" fill="#d9a21b"/>`).join("");
+      }
+    };
+  };
+
+  /* ---------- pets: every animal I have kept, each one alive; click one ---------- */
+  W.pets = card => {
+    bg(card, "#f6ecd6", "#3a2a1c");
+    const O = 'stroke="#2b211a" stroke-width="1.6" stroke-linejoin="round"';
+    const perch = '<path d="M-26 22H26" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/>';
+    // EDIT: the animals. k is how each one moves: walk, bird, fish, eel or shrimp
+    const A = [
+      { n: "Guinea pig", k: "walk", x: 50, y: 62, art: `<ellipse cx="-2" cy="2" rx="25" ry="15" fill="#c8874a" ${O}/><ellipse cx="15" cy="1" rx="9" ry="10" fill="#f3e2c4"/><ellipse cx="7" cy="-12" rx="5" ry="3.5" fill="#9c5d33" ${O}/><circle cx="16" cy="-4" r="2.2" fill="#111"/><circle cx="23" cy="2" r="1.6" fill="#d77a8a"/><path d="M-14 16v3M10 16v3" stroke="#d77a8a" stroke-width="3" stroke-linecap="round"/>` },
+      { n: "Fancy rat", k: "walk", x: 150, y: 62, art: `<g transform="translate(-2 12) scale(.8)"><path d="M-26-4Q-46 0-50-18" fill="none" stroke="#e79aa8" stroke-width="4.5" stroke-linecap="round"/><path d="M-28 0Q-32-27-2-27Q18-28 34-9Q37-1 26 0Z" fill="#fffaf2" stroke="#2b211a" stroke-width="2.2"/><path d="M4-26Q18-28 34-9Q37-1 26 0Q10-8 4-26Z" fill="#6f727c"/><circle cx="10" cy="-26" r="8" fill="#6f727c" stroke="#2b211a" stroke-width="2"/><circle cx="23" cy="-14" r="2.4" fill="#111"/><circle cx="35" cy="-8" r="3" fill="#e0607a"/><path d="M-14 0v5M14 0v5" stroke="#e79aa8" stroke-width="4.5" stroke-linecap="round"/></g>` },
+      { n: "Rabbits", k: "walk", x: 250, y: 62, art: `<circle cx="-23" cy="4" r="5" fill="#fff" ${O}/><ellipse cx="-4" cy="4" rx="21" ry="15" fill="#b9a58f" ${O}/><g transform="rotate(-16 10 -18)"><ellipse cx="10" cy="-20" rx="4.5" ry="13" fill="#b9a58f" ${O}/><ellipse cx="10" cy="-20" rx="2" ry="8" fill="#e9a3ad"/></g><g transform="rotate(12 18 -18)"><ellipse cx="18" cy="-20" rx="4.5" ry="13" fill="#b9a58f" ${O}/><ellipse cx="18" cy="-20" rx="2" ry="8" fill="#e9a3ad"/></g><circle cx="15" cy="-4" r="10" fill="#b9a58f" ${O}/><circle cx="18" cy="-6" r="2.2" fill="#111"/><circle cx="24.5" cy="-1" r="1.5" fill="#d77a8a"/>` },
+      { n: "Budgies", k: "bird", x: 50, y: 120, art: `${perch}<path d="M-6 12L-18 25L-12 27L-1 15Z" fill="#2c6fb0" ${O}/><ellipse cx="0" cy="3" rx="12" ry="16" transform="rotate(-12)" fill="#7ccb3b" ${O}/><path d="M-8-3Q-13 10-4 16Q2 6 0-3Z" fill="#5a9f2a" ${O}/><circle cx="3" cy="-14" r="9" fill="#f5e04a" ${O}/><path d="M-5-18q3 2 6 0M-6-13q3 2 6 0" stroke="#222" stroke-width="1.2" fill="none"/><circle cx="7" cy="-8" r="2" fill="#5b5bd6"/><path d="M11-16Q17-13 11-9Z" fill="#e9b98a" stroke="#2b211a" stroke-width="1"/><circle cx="6" cy="-16" r="1.6" fill="#111"/><path d="M-2 18v4M4 18v4" stroke="#e79aa8" stroke-width="2"/>` },
+      { n: "Rose-ringed parakeets", k: "bird", x: 150, y: 120, art: `${perch}<path d="M-5 12L-25 27L-20 30L0 15Z" fill="#4f9a3a" ${O}/><ellipse cx="0" cy="3" rx="11" ry="16" transform="rotate(-12)" fill="#6cc24a" ${O}/><circle cx="3" cy="-14" r="9" fill="#6cc24a" ${O}/><path d="M-5-8Q4-3 12-10" stroke="#f29bb0" stroke-width="1.8" fill="none"/><path d="M-5-6Q4-1 12-8" stroke="#111" stroke-width="2.2" fill="none"/><path d="M10-17Q19-16 15-7Q13-10 10-9Z" fill="#d62828" stroke="#2b211a" stroke-width="1"/><circle cx="6" cy="-16" r="2" fill="#111" stroke="#f0a040" stroke-width="1"/><path d="M-2 18v4M4 18v4" stroke="#8a8f98" stroke-width="2"/>` },
+      { n: "Finches", k: "bird", x: 250, y: 120, art: `${perch}<path d="M-11 6L-25 1L-23 9L-10 11Z" fill="#222" ${O}/><path d="M-21 3v6M-16 4v6" stroke="#fff" stroke-width="1.4"/><ellipse cx="0" cy="5" rx="13" ry="12" fill="#9b9b9b" ${O}/><ellipse cx="4" cy="10" rx="8" ry="5.5" fill="#f4eadb"/><circle cx="7" cy="-7" r="8" fill="#a7a7a7" ${O}/><circle cx="9" cy="-4" r="3.4" fill="#f08a3c"/><path d="M5-11v6" stroke="#111" stroke-width="1.3"/><path d="M13-10L20-7L13-4Z" fill="#ef5a2a" stroke="#2b211a" stroke-width="1"/><circle cx="9" cy="-9" r="1.6" fill="#111"/><path d="M-2 17v5M4 17v5" stroke="#ef8a5a" stroke-width="2"/>` },
+      { n: "Angelfish", k: "fish", x: 50, y: 198, art: `<g transform="scale(.78)"><path d="M-4-8Q2-28 8-34Q10-18 8-7Z" fill="#dcd6c4" ${O}/><path d="M-4 8Q2 28 8 34Q10 18 8 7Z" fill="#dcd6c4" ${O}/><path d="M-14 0L-27-11L-24 0L-27 11Z" fill="#dcd6c4" ${O}/><path d="M-16 0Q-4-16 16-2Q18 0 16 2Q-4 16-16 0Z" fill="#f1eee4" ${O}/><path d="M-7-9V9M3-9V9" stroke="#222" stroke-width="2.6"/><circle cx="10" cy="-2" r="1.9" fill="#111"/></g>` },
+      { n: "Cichlids", k: "fish", x: 150, y: 198, art: `<path d="M-18 0L-30-10L-27 0L-30 10Z" fill="#2f56b8" ${O}/><path d="M-12-7Q0-18 14-8Z" fill="#2f56b8" ${O}/><ellipse rx="19" ry="10" fill="#4f7fe0" ${O}/><path d="M-8-8V8M-1-10V10M6-9V9" stroke="#23408f" stroke-width="2.4" opacity=".75"/><circle cx="12" cy="-2" r="2" fill="#111"/><path d="M17 3h3" stroke="#2b211a" stroke-width="1.2"/>` },
+      { n: "Parrot fish", k: "fish", x: 250, y: 198, art: `<path d="M-14 0L-25-9L-22 0L-25 9Z" fill="#ff8a3d" ${O}/><path d="M-8-10Q2-19 10-10Z" fill="#ff6a1f" ${O}/><ellipse rx="15" ry="13" fill="#ff7a2f" ${O}/><path d="M13 1q4 0 3 4q-3 0-3-4" fill="#ffb36b" stroke="#2b211a" stroke-width="1"/><circle cx="7" cy="-4" r="2.6" fill="#fff"/><circle cx="7.6" cy="-4" r="1.4" fill="#111"/><path d="M-2 4q4 5 8 1" fill="#ff9a50" stroke="#2b211a" stroke-width="1"/>` },
+      { n: "Eels", k: "eel", x: 100, y: 262, art: `<path class="eb" fill="none" stroke="#2b211a" stroke-width="9" stroke-linecap="round"/><path class="eb" fill="none" stroke="#5d6b45" stroke-width="6" stroke-linecap="round"/><g class="eh"><ellipse rx="6" ry="4.5" fill="#5d6b45" ${O}/><circle cx="2" cy="-1.5" r="1.4" fill="#fff"/></g>` },
+      { n: "Shrimp", k: "shrimp", x: 200, y: 262, art: `<g class="an"><path d="M13-3Q28-14 33-23M13-1Q30-6 37-9" fill="none" stroke="#e3342f" stroke-width="1.2"/></g><path d="M-4 4v6M2 4v6M8 3v5" stroke="#c0281f" stroke-width="1.3"/><path d="M-18-2L-27-9L-26 6Z" fill="#e3342f" ${O}/><path d="M-18-2Q-8-12 6-8Q16-4 14 5Q4 2-6 4Q-14 6-18-2Z" fill="#e3342f" ${O}/><path d="M-10-6q2 5 0 9M-3-8q2 6 0 11M4-8q2 6 0 11" stroke="#a91d17" stroke-width="1" fill="none"/><circle cx="11" cy="-3" r="1.6" fill="#111"/>` }
+    ];
+    const bubbles = Array.from({ length: 7 }, (_, i) => ({ x: 20 + i * 42 + rnd(-8, 8), y: rnd(180, 300), r: rnd(1.5, 3.2), s: rnd(.012, .025) }));
+    const $ = svg(card, `<defs><linearGradient id="petWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3d1"/><stop offset="1" stop-color="#1f5f86"/></linearGradient></defs>
+      <rect width="300" height="300" fill="#f6ecd6"/><rect y="168" width="300" height="132" fill="url(#petWater)"/>
+      <path d="M0 168q12-5 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0" fill="none" stroke="#bfe8f3" stroke-width="2"/>
+      <path d="M0 293q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0V300H0Z" fill="#e6cf98"/>
+      <g class="bub" fill="none" stroke="#d8f3fb" stroke-width="1"></g>
+      ${A.map((a, i) => `<g class="pet" data-i="${i}">${a.art}</g><text x="${a.x}" y="${a.y + ({ bird: 37, fish: 31, eel: 22, shrimp: 22 }[a.k] || 28)}" font-size="${a.n.length > 14 ? 8.5 : 10}" font-weight="600" text-anchor="middle" fill="${a.y > 168 ? "#fff" : "#3a2a1c"}">${a.n}</text>`).join("")}`);
+    const g = [...card.art.querySelectorAll(".pet")], bub = $(".bub");
+    A.forEach((a, i) => { a.g = g[i]; a.ph = rnd(0, 6.28); a.hop = 0; a.eb = [...g[i].querySelectorAll(".eb")]; a.eh = g[i].querySelector(".eh"); a.an = g[i].querySelector(".an"); });
+    card.say("Click an animal");
+    return {
+      poke(x, y) {
+        const a = A.reduce((b, c) => Math.hypot(c.x - x, c.y - y) < Math.hypot(b.x - x, b.y - y) ? c : b);
+        a.hop = 1; card.say(a.n);
+      },
+      tick(t, dt) {
+        const T = calm ? 0 : t;
+        A.forEach(a => {
+          a.hop = Math.max(0, a.hop - dt / 750);
+          const j = Math.sin(Math.PI * a.hop), w = T / 1000 + a.ph;
+          let dx = 0, dy = 0, r = 0, sy = 1;
+          if (a.k === "walk") { sy = 1 + .04 * Math.sin(w * 2.6); dy = -16 * j; }
+          if (a.k === "bird") { dy = -1.5 * Math.abs(Math.sin(w * 1.7)) - 18 * j; r = 4 * Math.sin(w * 1.1) + 10 * j; }
+          if (a.k === "fish") { dx = 9 * Math.sin(w * .7) + 22 * j; dy = 3 * Math.sin(w * 1.4); r = 3 * Math.sin(w * 4); }
+          if (a.k === "shrimp") { dx = 4 * Math.sin(w * .5) - 12 * j; dy = -8 * j; a.an.setAttribute("transform", `rotate(${4 * Math.sin(w * 5)} 13 -2)`); }
+          if (a.k === "eel") {
+            dx = 6 * Math.sin(w * .5) + 18 * j;
+            const amp = 4 + 4 * j, pts = Array.from({ length: 16 }, (_, k) => { const px = -32 + k * 4; return [px, amp * Math.sin(px / 7 - w * 4)]; });
+            const d = "M" + pts.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L");
+            a.eb.forEach(e => e.setAttribute("d", d)); const h = pts[15]; a.eh.setAttribute("transform", `translate(${h[0] + 4} ${h[1]})`);
+          }
+          a.g.setAttribute("transform", `translate(${a.x + dx} ${a.y + dy}) rotate(${r}) translate(0 15) scale(1 ${sy}) translate(0 -15)`);
+        });
+        bubbles.forEach(b => { if (!calm) b.y -= dt * b.s; if (b.y < 172) { b.y = 298; b.x = rnd(10, 290); } });
+        bub.innerHTML = bubbles.map(b => `<circle cx="${(b.x + 2 * Math.sin(b.y / 9)).toFixed(1)}" cy="${b.y.toFixed(1)}" r="${b.r.toFixed(1)}"/>`).join("");
+      }
+    };
+  };
+
+  /* ---------- innovation philosophy: three glowing busts; click one to hear the idea ---------- */
+  W.ideas = card => {
+    bg(card, "#07101f", "#d9fbff");
+    const C = "#5ef2ff";
+    const face = (w, top, chin, jaw) => `M0 ${top}C${w * .7} ${top} ${w} ${top * .6} ${w} -4C${w} ${chin * .45} ${jaw} ${chin} 0 ${chin}C${-jaw} ${chin} ${-w} ${chin * .45} ${-w} -4C${-w} ${top * .6} ${-w * .7} ${top} 0 ${top}Z`;
+    const shoulders = `M-92 150Q-88 82-40 66Q-22 60-14 62M14 62Q22 60 40 66Q88 82 92 150`;
+    // EDIT: who, and the idea each one stands for
+    const B = [
+      { n: "Elon Musk", idea: "Reason from first principles", w: 34, x: 103, f: face(34, -46, 46, 21), mouth: true,
+        hair: `<path d="M-34-12Q-38-50-2-52Q34-52 36-12Q30-36 4-40Q-22-40-34-12Z"/>`,
+        wear: `<path d="M-40 66L-16 112L-9 74M40 66L16 112L9 74M-14 62L0 82L14 62"/>` },
+      { n: "Peter Thiel", idea: "Go from zero to one", w: 30, x: 309, f: face(30, -46, 46, 14), mouth: true,
+        hair: `<path d="M-30-14Q-34-44-6-48Q26-50 31-16Q26-34 8-38L-6-36Q-22-34-30-14Z"/><path d="M-12-47Q-8-41-10-36" fill="none"/>`,
+        wear: `<path d="M-38 66L-14 110L-8 72M38 66L14 110L8 72M-14 62L-4 80M14 62L4 80"/>` },
+      { n: "Fyodor Dostoevsky", idea: "A new step is what people fear most", w: 31, x: 515, f: face(31, -52, 40, 16), mouth: false,
+        hair: `<path d="M-31-4Q-37-30-22-40M31-4Q37-30 22-40M-14-36q14-5 28 0M-10-42q10-3 20 0" fill="none"/>`,
+        wear: `<path d="M-30 4Q-32 40-12 74Q0 86 12 74Q32 40 30 4Q24 30 0 30Q-24 30-30 4Z"/><path d="M-14 20Q0 12 14 20Q6 26 0 22Q-6 26-14 20Z"/><path d="M-40 66L-20 104M40 66L20 104" fill="none"/>` }
+    ];
+    const bust = (b, i) => `<g class="bu" transform="translate(${b.x} 100)">
+      <clipPath id="ipF${i}"><path d="${b.f}"/></clipPath>
+      <g filter="url(#ipGlow)" fill="none" stroke="${C}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="${shoulders}"/><path d="M-13 40L-14 62M13 40L14 62"/>
+        <ellipse cx="${-b.w}" cy="-2" rx="5" ry="10"/><ellipse cx="${b.w}" cy="-2" rx="5" ry="10"/>
+        <path d="${b.f}" fill="#07101f"/>
+        <g clip-path="url(#ipF${i})" stroke-width="1" opacity=".22">${Array.from({ length: 13 }, (_, k) => `<path d="M-40 ${-50 + k * 8}H40"/>`).join("")}<ellipse rx="12" ry="60"/><ellipse rx="24" ry="60"/></g>
+        <g fill="${C}" fill-opacity=".12">${b.hair}${b.wear}</g>
+        <path d="M-21-17q8-4 15 0M21-17q-8-4-15 0M0-4L-5 12H4"/>
+        ${b.mouth ? `<path class="mo" d="M-10 25H10"/>` : `<path class="mo" d="M-6 25H6" opacity="0"/>`}
+        <g class="ey" fill="${C}" stroke="none"><circle cx="-12" cy="-7" r="3"/><circle cx="12" cy="-7" r="3"/></g>
+        <rect x="-66" y="150" width="132" height="8" rx="1"/><path d="M-66 154H-84V140M66 154H84V140" stroke-width="1" opacity=".5"/>
+      </g>
+      <text y="174" font-size="13" font-weight="600" text-anchor="middle" fill="#d9fbff">${b.n}</text>
+      <text class="id" y="190" font-size="10" text-anchor="middle" fill="${C}">${b.idea}</text></g>`;
+    const $ = svg(card, `<defs><filter id="ipGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <linearGradient id="ipScan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C}" stop-opacity="0"/><stop offset=".5" stop-color="${C}" stop-opacity=".16"/><stop offset="1" stop-color="${C}" stop-opacity="0"/></linearGradient></defs>
+      <g stroke="#123049" stroke-width="1">${Array.from({ length: 21 }, (_, k) => `<path d="M${k * 31} 0V300"/>`).join("")}${Array.from({ length: 10 }, (_, k) => `<path d="M0 ${k * 31}H618"/>`).join("")}</g>
+      ${B.map(bust).join("")}<rect class="scan" width="618" height="30" fill="url(#ipScan)"/>`, 618);
+    const g = [...card.art.querySelectorAll(".bu")], scan = $(".scan");
+    let on = 0, picked = 0, next = 4000;
+    const pick = i => { on = i; card.say(`${B[i].n}: ${B[i].idea}`); };
+    pick(0);
+    return {
+      poke(x) { pick(B.reduce((b, c, i) => Math.abs(c.x - x) < Math.abs(B[b].x - x) ? i : b, 0)); picked = performance.now(); },
+      tick(t) {
+        if (!calm && t > next && t - picked > 8000) { pick((on + 1) % 3); next = t + 4000; }
+        scan.setAttribute("y", calm ? -40 : 20 + (t / 12) % 280);
+        g.forEach((el, i) => {
+          const a = i === on;
+          el.setAttribute("opacity", a ? 1 : .45);
+          const blink = (t + i * 1300) % 3700 < 140;
+          el.querySelector(".ey").setAttribute("transform", blink ? "translate(0 -7) scale(1 .2) translate(0 7)" : "");
+          const mo = el.querySelector(".mo");
+          if (B[i].mouth) mo.setAttribute("d", a && !calm ? `M-10 25Q0 ${25 + 5 * Math.abs(Math.sin(t / 90))} 10 25` : "M-10 25H10");
+        });
       }
     };
   };
