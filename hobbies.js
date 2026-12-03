@@ -242,30 +242,6 @@
     };
   };
 
-  /* ---------- pet rats: one on the wheel, one after your pointer ---------- */
-  W.rats = card => {
-    bg(card, "#e9dcc3", "#4a3421");
-    const rat = c => `<path d="M-26-4Q-46 0-50-18" fill="none" stroke="#e79aa8" stroke-width="4.5" stroke-linecap="round"/><path d="M-28 0Q-32-27-2-27Q18-28 34-9Q37-1 26 0Z" fill="${c}" stroke="#2b211a" stroke-width="2.5"/><circle cx="10" cy="-26" r="8" fill="#e79aa8" stroke="#2b211a" stroke-width="2.2"/><circle cx="23" cy="-14" r="2.4" fill="#111"/><circle cx="35" cy="-8" r="3" fill="#e0607a"/><path d="M28-6l14-3M28-4l14 2" stroke="#2b211a" stroke-width="1"/>`;
-    const $ = svg(card, `<rect y="238" width="300" height="62" fill="#c9a877"/><path d="M0 238q10-6 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" fill="#dcbf90"/>
-      <g transform="translate(96 150)"><path d="M-34 92L0 0L34 92" stroke="#6d737d" stroke-width="7" fill="none" stroke-linecap="round"/><circle r="74" fill="#fff" fill-opacity=".5" stroke="#6d737d" stroke-width="6"/><g class="wh">${Array.from({ length: 12 }, (_, i) => `<path d="M0 0L${72 * Math.cos(i * .5236)} ${72 * Math.sin(i * .5236)}" stroke="#9aa1ab" stroke-width="2.5"/>`).join("")}<circle r="5" fill="#6d737d"/></g><g class="r1" transform="translate(0 70) scale(.95)">${rat("#8d8f98")}<path class="ft" stroke="#e79aa8" stroke-width="4.5" stroke-linecap="round"/></g></g>
-      <g class="ch"></g><g class="r2">${rat("#fffaf2")}<path class="ft" stroke="#e79aa8" stroke-width="4.5" stroke-linecap="round"/></g>`);
-    const wh = $(".wh"), r2 = $(".r2"), ch = $(".ch"), ft = [...card.art.querySelectorAll(".ft")]; let x = 220, aim = 220, dir = 1, ang = 0, fast = 1, ate = 0, bits = [];
-    card.say("Click to drop cheese");
-    return {
-      move(a) { if (!bits.length) aim = clamp(a, 40, 262); }, poke(a) { bits.push({ x: clamp(a, 40, 262), y: 90 }); fast = 3; },
-      tick(t, dt) {
-        fast += (1 - fast) * .01; ang += dt * .12 * fast * (calm ? .1 : 1); wh.setAttribute("transform", `rotate(${-ang})`);
-        bits.forEach(b => b.y = Math.min(258, b.y + dt * .28)); if (bits[0]) aim = bits[0].x;
-        const d = aim - x; if (Math.abs(d) > 4) { dir = d < 0 ? -1 : 1; x += Math.sign(d) * Math.min(Math.abs(d), dt * .13); }
-        else if (bits[0] && bits[0].y >= 250) { bits.shift(); ate++; card.say(`${ate} piece${ate > 1 ? "s" : ""} of cheese gone`); }
-        const mv = Math.abs(d) > 4, f = (k, s) => `M${-16 + 6 * Math.sin(t / s)} 0v5M${14 - 6 * Math.sin(t / s)} 0v5`;
-        ft[0].setAttribute("d", f(0, 45)); ft[1].setAttribute("d", mv ? f(0, 60) : "M-16 0v5M14 0v5");
-        r2.setAttribute("transform", `translate(${x} ${262 + (mv ? Math.abs(Math.sin(t / 70)) * -3 : 0)}) scale(${dir} 1)`);
-        ch.innerHTML = bits.map(b => `<path d="M${b.x - 13} ${b.y + 6}H${b.x + 13}V${b.y - 4}L${b.x - 13} ${b.y - 9}Z" fill="#ffd23f" stroke="#2b211a" stroke-width="2"/><circle cx="${b.x - 3}" cy="${b.y}" r="2.4" fill="#d9a21b"/><circle cx="${b.x + 6}" cy="${b.y + 2}" r="1.8" fill="#d9a21b"/>`).join("");
-      }
-    };
-  };
-
   /* ---------- pets: every animal I have kept, each one alive; click one ---------- */
   W.pets = card => {
     bg(card, "#f6ecd6", "#3a2a1c");
