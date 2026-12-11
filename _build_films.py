@@ -122,6 +122,10 @@ FILMS = [
          cast="Shafiq Syed, Hansa Vithal, Nana Patekar",
          plot="A boy abandoned by a travelling circus ends up on the streets of Bombay, trying to earn enough to go home.",
          take=""),
+    dict(slug="nuremberg", title="Nuremberg", by="James Vanderbilt", year="2025",
+         cast="Russell Crowe, Rami Malek, Michael Shannon",
+         plot="Before the Nuremberg trials, a U.S. Army psychiatrist is assigned to assess Hermann Göring and other captured Nazi leaders. Based on Jack El-Hai's book The Nazi and the Psychiatrist.",
+         take=""),
 ]
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
