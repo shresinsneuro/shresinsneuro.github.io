@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Lamplight typewriter</title>
+<meta name="claude:search" content="A distraction-free typewriter for writing manuscripts in the browser. A carriage head rides a metal rail under the line being typed, throws a cone of gold light up the page, clicks on every key and rings a bell near the margin. A Final format button typesets the draft as a manuscript, book or essay and exports it to Word. Near-black page, bone text, gold accent. Also a focus writing app, typewriter mode, or writing desk.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Palette and type follow shresinsneuro.github.io: one dark look in both themes */
+:root{color-scheme:dark;--bg:#0b0b0c;--text:#e9e4da;--muted:#8a857c;--line:#2a2928;--gold:#c9a24a;--lamp:.75;--size:20px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;background:none;border:0;border-radius:2px}
+button{cursor:pointer}
+[hidden]{display:none!important}
+::selection{background:var(--gold);color:var(--bg)}
+:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+.quiet{color:var(--muted)}
+#app{display:grid;grid-template-columns:200px minmax(0,1fr);height:100%}
+#side,#top,#foot{transition:opacity .5s}
+.typing #side,.typing #top,.typing #foot{opacity:.12}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app">
+
+<style>
+#side{padding:28px 12px 20px 28px;display:flex;flex-direction:column;overflow-y:auto;z-index:5}
+#side h1{font-size:15px;font-weight:500;margin:0 0 22px 10px;line-height:1.3}
+#side button{display:block;width:100%;text-align:left;position:relative;padding:7px 8px 7px 10px;font-size:14px;color:var(--muted);transition:color .2s}
+#list button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side button:hover,#side button.on{color:var(--text)}
+#side button.on::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:1px;background:var(--gold)}
+#side #new{margin-top:14px;color:var(--gold)}
+</style>
+<nav id="side" aria-label="Pages"><h1>Lamplight</h1><div id="list"></div><button id="new">New page</button></nav>
+
+<style>
+#desk{position:relative;display:flex;flex-direction:column;height:100%}
+#top{display:flex;align-items:center;gap:4px;padding:18px 24px 0;z-index:4}
+#title{flex:1;height:44px;padding:0 8px;font-size:16px;font-weight:500;text-overflow:ellipsis}
+#title::placeholder{color:var(--muted)}
+.b{min-height:44px;padding:0 11px;font-size:14px;color:var(--muted);white-space:nowrap;transition:color .2s}
+.b:hover,.b[aria-pressed=true],.b[aria-expanded=true]{color:var(--gold)}
+#menu{display:none}
+#top #fin{color:var(--gold);border:1px solid var(--gold);margin-left:8px;padding:0 16px}#top #fin:hover{background:var(--gold);color:var(--bg)}
+#stage{flex:1;position:relative;overflow:hidden;overflow:clip}
+#fade{position:absolute;inset:0 0 auto;overflow:hidden;overflow:clip;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.28) 22%,rgba(0,0,0,.6) 62%,#000 88%);mask-image:linear-gradient(transparent,rgba(0,0,0,.28) 22%,rgba(0,0,0,.6) 62%,#000 88%)}
+#sheet{position:absolute;top:0;left:50%;width:min(64ch,100% - 48px);font:var(--size)/1.7 "Courier Prime","Courier New",monospace;transition:transform .11s ease-out}
+#text,#mirror{display:block;width:100%;margin:0;padding:0;border:0;font:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;tab-size:4}
+#text{resize:none;overflow:hidden;background:none;color:var(--text);caret-color:var(--gold);outline:0;border-radius:0}
+#text::placeholder{color:var(--muted)}
+#mirror{position:absolute;top:0;left:0;visibility:hidden;pointer-events:none}
+#cone{position:absolute;left:0;bottom:0;width:1100px;height:560px;margin-left:-550px;pointer-events:none;opacity:var(--lamp);transition:transform .11s ease-out;
+background:conic-gradient(from -64deg at 50% 100%,transparent 0deg,rgba(201,162,74,.07) 12deg,rgba(214,176,92,.4) 44deg,rgba(255,226,160,.62) 64deg,rgba(214,176,92,.4) 84deg,rgba(201,162,74,.07) 116deg,transparent 128deg,transparent 360deg);
+-webkit-mask-image:radial-gradient(circle at 50% 100%,#000 0,rgba(0,0,0,.62) 130px,rgba(0,0,0,.2) 330px,transparent 540px);mask-image:radial-gradient(circle at 50% 100%,#000 0,rgba(0,0,0,.62) 130px,rgba(0,0,0,.2) 330px,transparent 540px)}
+#rail{position:absolute;left:0;right:0;height:9px;background:linear-gradient(#77716a,#c8c0b2 22%,#57524c 55%,#1c1b1b);box-shadow:0 12px 22px rgba(0,0,0,.7);pointer-events:none}
+#head{position:absolute;left:-36px;top:-20px;width:72px;height:50px;transition:transform .11s ease-out;overflow:visible}
+#arm{transition:transform .07s}
+.hit #arm{transform:translateY(-7px)}
+.hit #cone{opacity:calc(var(--lamp) + .2)}
+.ret #sheet,.ret #cone,.ret #head{transition-duration:.26s}
+#trace{position:absolute;left:0;width:100%;height:60px;pointer-events:none}
+#foot{display:flex;justify-content:space-between;gap:16px;padding:0 32px 18px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* Read view: an ordinary scrolling page */
+.read #stage{overflow-y:auto}
+.read #fade{position:static;height:auto!important;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.read #sheet{position:relative;left:0;margin:32px auto 80px;transform:none!important;transition:none}
+.read #cone,.read #rail,.read #trace{display:none}
+</style>
+<main id="desk">
+<header id="top">
+<button class="b" id="menu" aria-expanded="false">Pages</button>
+<input id="title" aria-label="Page title" placeholder="Untitled" autocomplete="off">
+<button class="b" id="read" aria-pressed="false" title="Esc">Read</button>
+<button class="b" id="exp" aria-expanded="false">Export</button>
+<button class="b" id="set" aria-expanded="false">Settings</button>
+<button class="b" id="fin">Final format</button>
+</header>
+<div id="stage">
+<div id="fade"><div id="cone"></div>
+<div id="sheet"><div id="mirror" aria-hidden="true"></div><textarea id="text" aria-label="Manuscript" placeholder="Start typing." autocapitalize="sentences"></textarea></div></div>
+<canvas id="trace" aria-hidden="true"></canvas>
+<div id="rail"><svg id="head" viewBox="0 0 72 50" aria-hidden="true">
+<defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5b5650"/><stop offset=".3" stop-color="#2d2b2a"/><stop offset="1" stop-color="#121212"/></linearGradient></defs>
+<g id="arm"><path d="M34.5 18V5l1.500-4 1.500 4v13z" fill="#d8d0c1"/><path d="M29 11h14" stroke="#8a857c" stroke-width="2"/></g>
+<path d="M22 16h28l5 5H17z" fill="#ffe3a3"/>
+<rect x="6" y="19" width="60" height="26" rx="5" fill="url(#m)" stroke="#6b665f" stroke-width=".8"/>
+<path d="M11 21.500h50" stroke="#a39c90" stroke-width=".8"/>
+<circle cx="15" cy="33" r="3" fill="#0b0b0c" stroke="#8a857c"/><circle cx="57" cy="33" r="3" fill="#0b0b0c" stroke="#8a857c"/>
+<rect x="25" y="29" width="22" height="8" rx="1.500" fill="#c9a24a"/><path d="M29 33h3l1.500-3 2 5 1.500-2h6" fill="none" stroke="#0b0b0c"/>
+</svg></div>
+</div>
+<footer id="foot"><span id="count"></span><span id="state" role="status"></span></footer>
+
+<style>
+.pop{position:absolute;right:24px;top:66px;width:min(320px,calc(100% - 32px));max-height:calc(100% - 90px);overflow:auto;background:#141415;border:1px solid var(--line);border-radius:3px;padding:14px 18px;z-index:10;box-shadow:0 18px 50px #000}
+.pop label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;font-size:14px}
+.pop select,.pop input[type=number]{height:36px;width:130px;font-size:16px;border:1px solid var(--line);padding:0 8px;background:#0b0b0c}
+.pop input[type=range]{width:130px;height:36px;accent-color:var(--gold)}
+.pop input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
+.pop button{display:block;width:100%;min-height:44px;text-align:left;font-size:14px}
+.pop button:hover{color:var(--gold)}
+.pop hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+#toast{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);background:#1b1a1a;border:1px solid var(--line);border-radius:3px;padding:4px 16px;z-index:12;font-size:14px;display:flex;align-items:center;gap:14px;white-space:nowrap;min-height:44px}
+#toast button{color:var(--gold);min-height:36px}
+@media(max-width:860px){
+#app{grid-template-columns:minmax(0,1fr)}
+#menu{display:block}
+#side{position:fixed;inset:0 auto 0 0;width:250px;background:#111112;border-right:1px solid var(--line);opacity:1!important;visibility:hidden;transform:translateX(-100%);transition:transform .2s,visibility .2s;z-index:20}
+.nav #side{visibility:visible;transform:none}
+#shade{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:15}
+#top{padding:10px 8px 0;flex-wrap:wrap}#title{order:9;flex:1 0 calc(100% - 150px);padding:0 11px}#top #fin{order:10;margin:4px 8px 0 0}#menu{margin-right:auto}
+#foot{padding:0 19px 12px}.pop{right:16px;top:58px}
+}
+@media(min-width:861px){#shade{display:none}}
+</style>
+<section class="pop" id="setPop" aria-label="Settings" hidden>
+<label>Key sound<select id="sound"><option value="0">Off</option><option value=".35">Soft</option><option value="1">Full</option></select></label>
+<label>Lamp<input type="range" id="lamp" min="0" max="1" step=".05"></label>
+<label>Letter size<input type="range" id="size" min="15" max="30" step="1"></label>
+<label>Moves as you type<select id="move"><option value="head">The head</option><option value="paper">The paper</option></select></label>
+<label>No erasing<input type="checkbox" id="lock"></label>
+<label>Word goal<input type="number" id="goal" min="0" step="50" placeholder="None"></label>
+<hr><button id="full">Full screen</button>
+</section>
+<section class="pop" id="expPop" aria-label="Export" hidden>
+<button id="copy">Copy text</button><button data-ext="txt" class="dl" hidden>Download .txt</button><button data-ext="md" class="dl" hidden>Download .md</button>
+<hr><button id="del">Delete this page</button>
+</section>
+<style>
+#final{position:absolute;inset:0;background:var(--bg);z-index:8;overflow-y:auto}
+#fbar{position:sticky;top:0;background:var(--bg);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:18px 24px 12px;border-bottom:1px solid var(--line);z-index:1}
+#fbar .gap{flex:1}
+#fbar input{width:170px;height:44px;font-size:16px;border-bottom:1px solid var(--line);padding:0 8px}#fbar input::placeholder{color:var(--muted)}
+#fword{color:var(--gold);border:1px solid var(--gold)}#fword:hover{background:var(--gold);color:var(--bg)}
+#fnote{max-width:720px;margin:18px auto 0;padding:0 24px;font-size:14px;color:var(--muted)}
+#paper{max-width:720px;min-height:70%;margin:18px auto 60px;background:#f3eee2;color:#171513;padding:clamp(28px,9%,76px);box-shadow:0 0 90px rgba(201,162,74,.16);overflow-wrap:break-word}
+#paper ::selection{background:#c9a24a}
+#paper p,#paper h2,#paper h3{margin:0;font:inherit}
+#paper h2,#paper .by,#paper .brk{text-align:center}
+#paper .run{display:flex;justify-content:space-between;gap:16px;font-size:14px;margin-bottom:3em}
+#paper h3{font-weight:700;margin:1.6em 0 .8em}
+#paper .brk{margin:1em 0}
+.manuscript{font:16px/2 "Times New Roman",Times,serif}#paper.manuscript .t{text-indent:.5in}#paper.manuscript .by{margin-bottom:2em}#paper.manuscript h3{text-align:center;font-weight:400}
+.book{font:17px/1.55 Georgia,serif}#paper.book .t{text-align:justify;hyphens:auto;text-indent:1.5em}#paper.book .first{text-indent:0}#paper.book h2{font-size:30px;line-height:1.2;margin:1em 0 .3em}#paper.book .by{font-style:italic;margin-bottom:3em}#paper.book h3{text-align:center;font-size:21px}
+.essay{font:16px/1.55 Arial,Helvetica,sans-serif}#paper.essay .t{margin-bottom:1em}#paper.essay h2{font-size:26px;font-weight:700;line-height:1.2;text-align:left;margin-bottom:.3em}#paper.essay .by{text-align:left;color:#5d564c;margin-bottom:1.6em}
+@media(max-width:860px){#fbar{padding:10px 8px}#paper{margin-inline:12px}#fnote{padding:0 16px}#fbar input{flex:1 1 130px}}
+</style>
+<section id="final" aria-label="Final format" hidden>
+<div id="fbar"><button class="b" id="fback">Back to draft</button><span class="gap"></span>
+<button class="b" data-look="manuscript">Manuscript</button><button class="b" data-look="book">Book</button><button class="b" data-look="essay">Essay</button>
+<input id="author" aria-label="Author name" placeholder="Author name" autocomplete="off">
+<button class="b" id="fcopy">Copy</button><button class="b" id="fword" hidden>Download Word</button></div>
+<p id="fnote"></p><article id="paper"></article></section>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+</main>
+<div id="shade" hidden></div>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i),B=document.body,ta=$('text'),mir=$('mirror'),stage=$('stage'),sheet=$('sheet');
+const KEY='lamplight-v1',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const SAMPLE={id:'sample',title:'Sample page',made:0,updated:0,text:'The lamp was on before I sat down, which was strange, because I live alone.\n\nI told myself what anyone would. A loose switch. An old house. Then I saw the page in the typewriter, and the single line already waiting on it, and I understood that somebody else had started my book'};
+let docs=[],cur=null,opt={sound:'.35',lamp:.75,size:20,move:'head',lock:false,goal:0,look:'manuscript',author:''};
+let read=false,roll=0,lastTop=0,lastX=0,col=null,cloud='wait';
+
+/* ---------- storage: this browser first, then the writer's private cloud copy ---------- */
+const live=()=>docs.filter(d=>!d.deleted).sort((a,b)=>b.made-a.made);
+const doc=()=>docs.find(d=>d.id===cur);
+let localOK=true;
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify({docs,cur,opt}));localOK=true}catch(e){localOK=false}}
+function merge(list){for(const r of list||[]){if(!r||typeof r.id!=='string'||typeof r.text!=='string')continue;
+  const i=docs.findIndex(d=>d.id===r.id);
+  if(i<0)docs.push({...r});else if((r.updated||0)>(docs[i].updated||0))docs[i]={...r}}}
+const busy={},dirty={},timers={};
+async function push(id){
+  if(!col)return;if(busy[id]){dirty[id]=1;return}
+  const d=docs.find(x=>x.id===id);if(!d||!d.updated)return;
+  busy[id]=1;dirty[id]=0;status('Saving');
+  try{await col.doc(id).set({...d});cloud='ok'}catch(e){cloud='fail'}
+  busy[id]=0;status();if(dirty[id])push(id);
+}
+function touch(d){d.updated=Math.max(Date.now(),(d.updated||0)+1);saveLocal();status();clearTimeout(timers[d.id]);timers[d.id]=setTimeout(()=>push(d.id),900)}
+function status(s){$('state').textContent=s||(cloud==='ok'?'Saved to your account':cloud==='wait'?'':localOK?'Saved in this browser only':'Not saved. Copy your text before closing')}
+
+/* ---------- pages ---------- */
+const name=d=>d.title.trim()||d.text.trim().split(/\s+/).slice(0,4).join(' ')||'Untitled';
+function list(){$('list').replaceChildren(...live().map(d=>{const b=document.createElement('button');b.textContent=name(d);if(d.id===cur){b.className='on';b.setAttribute('aria-current','page')}b.onclick=()=>{open(d.id);nav(false);ta.focus()};return b}))}
+function open(id){closeFinal(true);cur=id;const d=doc();ta.value=d.text;$('title').value=d.title;ta.setSelectionRange(d.text.length,d.text.length);roll=0;list();layout();count();saveLocal()}
+function add(){const now=Date.now(),d={id:'p'+now.toString(36)+Math.random().toString(36).slice(2,6),title:'',text:'',made:now,updated:0};docs.push(d);open(d.id);return d}
+function count(){const w=(ta.value.match(/\S+/g)||[]).length,g=+opt.goal||0;$('count').textContent=g?`${w.toLocaleString()} of ${g.toLocaleString()} words`:`${w.toLocaleString()} ${w===1?'word':'words'}`;$('count').style.color=g&&w>=g?'var(--gold)':''}
+
+/* ---------- the machine: put the caret's line on the rail ---------- */
+const spot=document.createElement('span'),t1=document.createTextNode(''),t2=document.createTextNode('');mir.append(t1,spot,t2);
+let railY=0;
+function layout(){
+  const at=ta.selectionDirection==='backward'?ta.selectionStart:ta.selectionEnd,v=ta.value;
+  t1.data=v.slice(0,at);t2.data=v.slice(at)+'\u200b';
+  const lh=parseFloat(getComputedStyle(sheet).lineHeight),w=sheet.clientWidth;
+  ta.style.height=mir.offsetHeight+lh+'px';
+  if(read)return;
+  const H=stage.clientHeight,W=stage.clientWidth;
+  railY=Math.round(H*(H<420?.7:.72));
+  const x=Math.min(spot.offsetLeft,w),top=Math.round(spot.offsetTop/lh)*lh;
+  const paper=opt.move==='paper',left=paper?W/2-x:(W-w)/2,hx=paper?W/2:left+x;
+  $('fade').style.height=railY-12+'px';$('rail').style.top=railY+'px';$('trace').style.top=railY+9+'px';
+  roll=Math.max(0,Math.min(roll,top));
+  B.classList.toggle('ret',top!==lastTop);
+  sheet.style.transform=`translate(${left-W/2}px,${railY-20-top-lh+roll}px)`;
+  $('cone').style.transform=$('head').style.transform=`translateX(${hx}px)`;
+  headX=hx;
+  if(top===lastTop&&lastX<w*.87&&x>=w*.87&&typed)bell();
+  lastTop=top;lastX=x;typed=false;
+}
+let typed=false,headX=0;
+
+/* ---------- sound, made on the spot ---------- */
+let ac,noise;
+function audio(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();noise=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+function burst(f,q,g,len,t=0){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain(),n=ac.currentTime+t;s.buffer=noise;b.type='bandpass';b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(g*opt.sound,n);a.gain.exponentialRampToValueAtTime(.0001,n+len);s.connect(b).connect(a).connect(ac.destination);s.start(n,Math.random()*.05,len+.02)}
+function tone(f,g,len,t=0,to=f){const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+t;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+len);a.gain.setValueAtTime(g*opt.sound,n);a.gain.exponentialRampToValueAtTime(.0001,n+len);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+len+.02)}
+function play(k){if(!+opt.sound||!audio())return;const r=.9+Math.random()*.2;
+  if(k==='key'){burst(2600*r,1.2,.7,.035);burst(900*r,1.5,.5,.05,.006);tone(170*r,.28,.05,.004,80)}
+  else if(k==='space'){burst(700*r,1,.6,.06);tone(110*r,.35,.07,0,60)}
+  else if(k==='back'){burst(1500*r,2,.4,.04)}
+  else if(k==='ret'){for(let i=0;i<7;i++)burst(1700+i*60,3,.28,.02,i*.026);burst(500,1,.8,.09,.2);tone(95,.5,.1,.2,50)}}
+function bell(){if(!+opt.sound||!audio())return;tone(2093,.16,.9);tone(4310,.05,.5);tone(5600,.02,.3)}
+
+/* ---------- typing rhythm: each key fires a spike that runs out along the rail ---------- */
+const cv=$('trace'),cx=cv.getContext('2d');let spikes=[],raf=0;
+function draw(now){
+  const W=cv.clientWidth,H=60,r=devicePixelRatio||1;if(cv.width!==Math.round(W*r)){cv.width=W*r;cv.height=H*r}
+  cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,W,H);spikes=spikes.filter(s=>now-s.t<2200);
+  for(const s of spikes)for(const dir of[-1,1]){const a=(now-s.t)/2200,x=headX+dir*(44+a*620);
+    cx.globalAlpha=(1-a)*.85;cx.strokeStyle='#c9a24a';cx.lineWidth=1.3;cx.beginPath();cx.moveTo(x-22,30);cx.lineTo(x-7,30);cx.lineTo(x-2,30-20*s.h);cx.lineTo(x+4,30+9*s.h);cx.quadraticCurveTo(x+10,31,x+22,30);cx.stroke()}
+  cx.globalAlpha=1;raf=spikes.length?requestAnimationFrame(draw):0}
+function fire(h){if(still||read)return;spikes.push({t:performance.now(),h});if(spikes.length>40)spikes.shift();if(!raf)raf=requestAnimationFrame(draw)}
+
+/* ---------- typing ---------- */
+let quiet,hit;
+const wake=()=>{clearTimeout(quiet);B.classList.remove('typing')};
+ta.addEventListener('beforeinput',e=>{if(!opt.lock)return;
+  if(/^(delete|history)/.test(e.inputType)||ta.selectionStart!==ta.selectionEnd&&!e.isComposing){e.preventDefault();play('back')}});
+ta.addEventListener('input',e=>{
+  const d=doc();d.text=ta.value;touch(d);if(!d.title)list();roll=0;typed=true;
+  const k=/^delete/.test(e.inputType)?'back':/Line|Paragraph/.test(e.inputType)?'ret':e.data===' '?'space':'key';
+  play(k);layout();count();fire(k==='ret'?1.3:k==='key'?.75+Math.random()*.35:.45);
+  if(k!=='back'){stage.classList.add('hit');clearTimeout(hit);hit=setTimeout(()=>stage.classList.remove('hit'),70)}
+  if(!read){B.classList.add('typing');clearTimeout(quiet);quiet=setTimeout(wake,4000)}
+});
+ta.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!opt.lock||ta.selectionStart===ta.selectionEnd){if(!document.execCommand('insertText',false,'    ')){ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new InputEvent('input',{data:' '}))}}}});
+document.addEventListener('selectionchange',()=>{if(document.activeElement===ta&&!read)layout()});
+addEventListener('pointermove',e=>{if(Math.abs(e.movementX)+Math.abs(e.movementY)>2)wake()});
+B.addEventListener('focusin',e=>{if(e.target!==ta)wake()});
+stage.addEventListener('wheel',e=>{if(read)return;e.preventDefault();roll-=e.deltaY*(e.deltaMode?20:1);layout()},{passive:false});
+stage.addEventListener('click',e=>{if(e.target!==ta&&!read)ta.focus()});
+
+/* ---------- controls ---------- */
+function setRead(v){read=v;B.classList.toggle('read',v);$('read').textContent=v?'Write':'Read';$('read').setAttribute('aria-pressed',v);wake();stage.scrollTop=0;layout();if(!v)ta.focus()}
+$('read').onclick=()=>setRead(!read);
+const pops=[['set','setPop'],['exp','expPop']];
+function pop(id){for(const[b,p]of pops){const on=b===id&&$(p).hidden;$(p).hidden=!on;$(b).setAttribute('aria-expanded',on)}}
+for(const[b]of pops)$(b).onclick=()=>pop(b);
+addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,#set,#exp'))pop()});
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing)return;if(!$('final').hidden)closeFinal();else if(pops.some(p=>!$(p[1]).hidden))pop();else if(B.classList.contains('nav'))nav(false);else setRead(!read)});
+function nav(v){B.classList.toggle('nav',v);$('shade').hidden=!v;$('menu').setAttribute('aria-expanded',v)}
+$('menu').onclick=()=>nav(true);$('shade').onclick=()=>nav(false);
+$('new').onclick=()=>{add();nav(false);if(read)setRead(false);ta.focus()};
+$('title').oninput=()=>{const d=doc();d.title=$('title').value;touch(d);list()};
+$('title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ta.focus()}};
+function apply(){for(const k of['sound','lamp','size','move'])$(k).value=opt[k];$('lock').checked=!!opt.lock;$('goal').value=opt.goal||'';B.style.setProperty('--lamp',opt.lamp);sheet.style.setProperty('--size',opt.size+'px')}
+for(const k of['sound','lamp','size','move','goal','lock'])$(k).oninput=e=>{opt[k]=k==='lock'?e.target.checked:e.target.value;if(k!=='goal')apply();saveLocal();layout();count();if(k==='sound')play('key')};
+$('full').onclick=()=>{pop();const r=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();if(r)r.catch(()=>toast('Full screen is not available here'));else if(!document.fullscreenEnabled)toast('Full screen is not available here')};
+let tt;function toast(m,undo){const[s,b]=$('toast').children;s.textContent=m;b.hidden=!undo;b.onclick=()=>{undo();$('toast').hidden=true};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?8000:2500)}
+$('copy').onclick=()=>{pop();navigator.clipboard.writeText(ta.value).then(()=>toast('Copied'),()=>{ta.focus();ta.select();toast('Text selected. Press Ctrl or Cmd + C')})};
+$('del').onclick=()=>{pop();const d=doc(),keep={...d};d.deleted=true;d.text='';d.title='';touch(d);const n=live()[0];n?open(n.id):add();
+  toast('Page deleted',()=>{const i=docs.findIndex(x=>x.id===keep.id);docs[i]={...keep};touch(docs[i]);open(keep.id)})};
+
+/* ---------- final format: a clean, typeset copy; the draft itself is never changed ---------- */
+function tidy(src){
+  const n={spacing:0,quotes:0,dashes:0},sub=(s,re,to,k)=>s.replace(re,(...m)=>{const v=typeof to==='function'?to(...m):to;if(v!==m[0])n[k]++;return v}),out=[];
+  for(const raw of src.replace(/\r/g,'').split('\n')){
+    let s=raw.trim();if(!s)continue;if(s!==raw)n.spacing++;
+    if(/^([*#~_-]\s*){3,}$|^#$/.test(s)){out.push({k:'brk',s:'#'});continue}
+    const md=/^#{1,3}\s+(.+)/.exec(s),head=md||/^(chapter|part)\s+([\divxlc]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b[^.!?]{0,60}$/i.test(s)||/^(prologue|epilogue)$/i.test(s);
+    if(md)s=md[1];
+    s=sub(s,/[ \t\u00a0]{2,}/g,' ','spacing');s=sub(s,/ +(?=[,;!?]|\.(?:\s|$))/g,'','spacing');
+    s=sub(s,/\.{3}(?!\.)/g,'\u2026','dashes');s=sub(s,/ --+ |(?<=\S)--+(?=\S|$)/g,'\u2014','dashes');
+    s=sub(s,/"/g,(m,i,t)=>i===0||/[\s(\[{\u2014\u2018']/.test(t[i-1])?'\u201c':'\u201d','quotes');
+    s=sub(s,/'/g,(m,i,t)=>(i===0||/[\s(\[{\u2014\u201c]/.test(t[i-1]))&&!/^'(\d|(tis|twas|em|til|cause|bout)\b)/i.test(t.slice(i))?'\u2018':'\u2019','quotes');
+    out.push({k:head?'head':'t',s});
+  }
+  return{out,n};
+}
+const LOOK={manuscript:{f:'Times New Roman',z:24,ln:480},book:{f:'Georgia',z:22,ln:330},essay:{f:'Arial',z:22,ln:320}};
+let made=null;
+const runner=(a,t)=>[a&&a.split(/\s+/).pop(),t].filter(Boolean).join(' / ');
+function showFinal(){
+  const d=doc(),{out,n}=tidy(d.text),words=(d.text.match(/\S+/g)||[]).length,a=opt.author.trim(),t=d.title.trim();
+  made={out,t,a,words};const el=(k,c,s)=>{const e=document.createElement(k);e.className=c;e.textContent=s;return e},P=$('paper');
+  P.className=opt.look;const kids=[];
+  if(opt.look==='manuscript'){const h=el('div','run','');h.append(el('span','',a),el('span','',words.toLocaleString()+' words'));kids.push(h)}
+  if(t)kids.push(el('h2','',t));if(a)kids.push(el('p','by',(opt.look==='essay'?'':'by ')+a));
+  out.forEach((p,i)=>kids.push(p.k==='head'?el('h3','',p.s):p.k==='brk'?el('p','brk',opt.look==='manuscript'?'#':'* * *'):el('p','t'+(i&&out[i-1].k==='t'?'':' first'),p.s)));
+  if(!out.length)kids.push(el('p','','This page is empty. Write something first.'));
+  P.replaceChildren(...kids);
+  const w=[[n.quotes,'quote mark'],[n.dashes,'dash or ellipsis','dashes and ellipses'],[n.spacing,'spacing slip']].filter(x=>x[0]).map(x=>x[0]+' '+(x[0]===1?x[1]:x[2]||x[1]+'s'));
+  $('fnote').textContent=(w.length?'Tidied '+w.join(', ')+'. ':'Nothing needed tidying. ')+'Your wording and your draft are unchanged.';
+  document.querySelectorAll('[data-look]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===opt.look));
+  $('fword').disabled=$('fcopy').disabled=!out.length;
+}
+const behind=['top','stage','foot'];
+$('fin').onclick=()=>{pop();wake();$('author').value=opt.author;showFinal();$('final').hidden=false;$('final').scrollTop=0;behind.forEach(i=>$(i).inert=true);$('fback').focus()};
+function closeFinal(silent){if($('final').hidden)return;$('final').hidden=true;behind.forEach(i=>$(i).inert=false);if(!silent){layout();$('fin').focus()}}
+$('fback').onclick=()=>{closeFinal();if(!read)ta.focus()};
+document.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>{opt.look=b.dataset.look;saveLocal();showFinal()});
+$('author').oninput=e=>{opt.author=e.target.value;saveLocal();showFinal()};
+const esc=s=>s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+$('fcopy').onclick=async()=>{
+  const m=made,L=LOOK[opt.look],line=p=>p.k==='brk'?'* * *':p.s,plain=[m.t,m.a&&'by '+m.a,...m.out.map(line)].filter(Boolean).join('\n\n');
+  const st=`font-family:'${L.f}';font-size:${L.z/2}pt;line-height:${L.ln/240}`,ind=opt.look==='essay'?'margin:0 0 12pt':'margin:0;text-indent:36pt';
+  const html=(m.t?`<h1 style="${st};text-align:center">${esc(m.t)}</h1>`:'')+(m.a?`<p style="${st};text-align:center">by ${esc(m.a)}</p>`:'')+m.out.map(p=>p.k==='head'?`<h2 style="${st}">${esc(p.s)}</h2>`:`<p style="${st};${p.k==='brk'?'text-align:center':ind}">${esc(line(p))}</p>`).join('');
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);toast('Copied with formatting')}
+  catch(e){try{await navigator.clipboard.writeText(plain);toast('Copied as plain text')}catch(e){getSelection().selectAllChildren($('paper'));toast('Text selected. Press Ctrl or Cmd + C')}}
+};
+/* A .docx is a zip of small XML files; this writes one with no library */
+function zip(files){
+  const T=new Uint32Array(256).map((_,i)=>{for(let k=0;k<8;k++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i}),enc=new TextEncoder(),parts=[],dir=[];let off=0;
+  const u=(...a)=>{const b=[];for(const[v,l]of a)for(let i=0;i<l;i++)b.push(v>>>(8*i)&255);return new Uint8Array(b)};
+  for(const[nm,txt]of files){const N=enc.encode(nm),D=enc.encode(txt);let c=-1;for(const x of D)c=T[(c^x)&255]^(c>>>8);c=~c>>>0;
+    const meta=[[20,2],[2048,2],[0,2],[0,2],[33,2],[c,4],[D.length,4],[D.length,4],[N.length,2],[0,2]];
+    parts.push(u([0x04034b50,4],...meta),N,D);dir.push(u([0x02014b50,4],[20,2],...meta,[0,2],[0,2],[0,2],[0,4],[off,4]),N);off+=30+N.length+D.length}
+  const size=dir.reduce((a,b)=>a+b.length,0);
+  return new Blob([...parts,...dir,u([0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[size,4],[off,4],[0,2])]);
+}
+function docx(){
+  const m=made,k=opt.look,L=LOOK[k],X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',PK='http://schemas.openxmlformats.org/package/2006/',CT='application/vnd.openxmlformats-officedocument.wordprocessingml.';
+  const run=s=>`<w:r><w:t xml:space="preserve">${esc(s)}</w:t></w:r>`,para=(s,pr='')=>`<w:p><w:pPr>${pr}</w:pPr>${run(s)}</w:p>`,mid='<w:jc w:val="center"/>',side=k==='essay'?'':mid;
+  const body=(k==='manuscript'?para(`${m.a?m.a+'    ':''}${m.words.toLocaleString()} words`,'<w:spacing w:after="1200"/>'):'')+(m.t?para(m.t,'<w:pStyle w:val="Title"/>'):'')+(m.a?para((k==='essay'?'':'by ')+m.a,'<w:spacing w:after="480"/>'+side):'')+
+    m.out.map((p,i)=>p.k==='head'?para(p.s,'<w:pStyle w:val="Heading1"/>'):p.k==='brk'?para(k==='manuscript'?'#':'* * *',mid):para(p.s,k==='essay'?'<w:spacing w:after="200"/>':(k==='book'&&!(i&&m.out[i-1].k==='t')?'':`<w:ind w:firstLine="${k==='book'?360:720}"/>`)+(k==='book'?'<w:jc w:val="both"/>':''))).join('');
+  const big=k==='manuscript'?L.z:k==='book'?40:36,bold=k==='essay'?'<w:b/>':'';
+  const style=(id,nm,ppr,rpr)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${nm}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr>${ppr}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`;
+  return zip([
+    ['[Content_Types].xml',`${X}<Types xmlns="${PK}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${CT}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${CT}styles+xml"/><Override PartName="/word/header1.xml" ContentType="${CT}header+xml"/></Types>`],
+    ['_rels/.rels',`${X}<Relationships xmlns="${PK}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="word/document.xml"/></Relationships>`],
+    ['word/_rels/document.xml.rels',`${X}<Relationships xmlns="${PK}relationships"><Relationship Id="rId1" Type="${R}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${R}/header" Target="header1.xml"/></Relationships>`],
+    ['word/styles.xml',`${X}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${L.f}" w:hAnsi="${L.f}" w:cs="${L.f}"/><w:sz w:val="${L.z}"/><w:szCs w:val="${L.z}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="${L.ln}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${style('Title','Title','<w:spacing w:after="120"/>'+side,bold+`<w:sz w:val="${big}"/>`)}${style('Heading1','heading 1','<w:keepNext/><w:spacing w:before="480" w:after="240"/>'+side+'<w:outlineLvl w:val="0"/>',bold+`<w:sz w:val="${k==='manuscript'?L.z:28}"/>`)}</w:styles>`],
+    ['word/header1.xml',`${X}<w:hdr ${W}><w:p><w:pPr><w:jc w:val="right"/></w:pPr>${run(runner(m.a,m.t)?runner(m.a,m.t)+' / ':'')}<w:fldSimple w:instr=" PAGE "><w:r><w:t>2</w:t></w:r></w:fldSimple></w:p></w:hdr>`],
+    ['word/document.xml',`${X}<w:document ${W} xmlns:r="${R}"><w:body>${body}<w:sectPr><w:headerReference w:type="default" r:id="rId2"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/><w:titlePg/></w:sectPr></w:body></w:document>`]
+  ]);
+}
+
+/* ---------- start ---------- */
+function start(kept){
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){merge(s.docs);cur=s.cur;Object.assign(opt,s.opt)}}catch(e){}
+  if(kept&&kept.docs){merge(kept.docs);cur=kept.cur;Object.assign(opt,kept.opt)}
+  if(!live().length)docs.push({...SAMPLE});
+  apply();open(live().some(d=>d.id===cur)?cur:live()[0].id);
+  if(matchMedia('(pointer:fine)').matches)ta.focus({preventScroll:true});
+}
+start(window.claude?.hot?.data);
+window.claude?.hot?.snapshot?.(()=>({docs,cur,opt}));
+const ro=new ResizeObserver(layout);ro.observe(stage);document.fonts?.ready.then(layout);document.fonts?.addEventListener?.('loadingdone',layout);
+addEventListener('claude:export',e=>e.detail.setRows('#list',live().map(d=>({Page:name(d),Text:d.text}))));
+
+(async()=>{
+  /* outside Claude (on a normal website) files download the ordinary way */
+  const plain={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
+  const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(n==='downloads'?plain:null);
+  use('downloads').then(dl=>{if(!dl)return;$('fword').hidden=false;$('fword').onclick=async()=>{const f=(name(doc()).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'page')+'.docx';try{await dl.save({filename:f,data:docx()})}catch(e){toast('Not downloaded')}};document.querySelectorAll('.dl').forEach(b=>{b.hidden=false;b.onclick=async()=>{pop();const d=doc(),x=b.dataset.ext,f=(name(d).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'page')+'.'+x;
+    try{await dl.save({filename:f,data:(x==='md'&&d.title?'# '+d.title+'\n\n':'')+ta.value})}catch(e){toast('Not downloaded')}}})});
+  const slow=setTimeout(()=>{if(cloud==='wait'){cloud='local';status()}},10000);
+  try{
+    const[db,user]=await Promise.all([use('db'),use('user')]),id=user&&await user.id();
+    if(!db||!id)throw 0;
+    const c=db.collection('data/users/'+id),snap=await c.get(),far=snap.docs.map(s=>s.data()),was=doc(),stamp=was.updated;
+    merge(far);col=c;cloud='ok';
+    if(far.some(d=>!d.deleted))docs=docs.filter(d=>d.id!=='sample'||d.updated);
+    const now=doc();
+    if(!now||now.deleted)open((live()[0]||add()).id);else if(now.updated!==stamp)open(cur);else list();
+    for(const d of docs){const r=far.find(x=>x.id===d.id);if(d.updated&&(!r||r.updated<d.updated))push(d.id)}
+  }catch(e){cloud=col?'fail':'local'}
+  clearTimeout(slow);status();
+})();
+}
+</script>
+</body></html>
