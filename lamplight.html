@@ -46,9 +46,10 @@ button{cursor:pointer}
 #menu{display:none}
 #top #fin{color:var(--gold);border:1px solid var(--gold);margin-left:8px;padding:0 16px}#top #fin:hover{background:var(--gold);color:var(--bg)}
 #stage{flex:1;position:relative;overflow:hidden;overflow:clip}
-#fade{position:absolute;inset:0;overflow:hidden;overflow:clip}
+#fade{position:absolute;inset:0 0 auto;overflow:hidden;overflow:clip}
+#fade::after{content:"";position:absolute;bottom:0;left:var(--sx,0);width:var(--sw,0);height:44px;background:linear-gradient(transparent,rgba(50,28,5,.5));pointer-events:none}
 /* the paper: --pad is its side margin. #f0d995 is its colour; the images over it are grain and stains */
-#sheet{--pad:64px;position:absolute;top:0;left:50%;width:min(56ch,100% - 176px);font:var(--size)/1.7 "Courier Prime","Courier New",monospace}
+#sheet{--pad:46px;position:absolute;top:0;left:50%;width:min(44ch,50% - 10px);font:var(--size)/1.7 "Courier Prime","Courier New",monospace}
 #sheet::before{content:"";position:absolute;inset:-3.4em calc(var(--pad)*-1) -100vh;border-radius:3px 2px 0 0;
 background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.22 0 0 0 0 0.06  0.6 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.32 0 0 0 0 0.06 1.3 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),#f0d995;
 box-shadow:inset 0 0 80px rgba(140,90,25,.42),inset 0 0 10px rgba(92,54,10,.4),0 0 34px rgba(0,0,0,.7)}
@@ -56,16 +57,29 @@ box-shadow:inset 0 0 80px rgba(140,90,25,.42),inset 0 0 10px rgba(92,54,10,.4),0
 #text{position:relative;resize:none;overflow:hidden;background:none;color:#2a1c0e;caret-color:#a3271c;outline:0;border-radius:0}
 #text::placeholder{color:#6b5326}
 #mirror{position:absolute;top:0;left:0;visibility:hidden;pointer-events:none}
+/* the carriage: roller, end plates, knobs and return lever. It slides with the paper */
+#car{position:absolute;left:0;height:50px;pointer-events:none}
+#car .roll{position:absolute;inset:2px 26px;background:linear-gradient(#0f0f0f,#4a4744 24%,#262423 52%,#090909)}
+#car .end{position:absolute;top:-5px;width:17px;height:60px;border-radius:4px;background:linear-gradient(90deg,#6d6962,#dcd6ca 45%,#6b665f)}
+#car .knob{position:absolute;top:6px;width:27px;height:38px;border-radius:5px;background:repeating-linear-gradient(rgba(0,0,0,.55) 0 1px,transparent 1px 4px),linear-gradient(#1b1a1a,#6a655e 30%,#2b2928 62%,#0d0d0d)}
+#car .l.end{left:20px}#car .r.end{right:20px}#car .l.knob{left:-7px}#car .r.knob{right:-7px}
+#car .lever{position:absolute;left:14px;top:-50px;width:9px;height:58px;border-radius:6px;background:linear-gradient(90deg,#837d74,#f4efe5 45%,#77716a);transform:rotate(-24deg);transform-origin:50% 100%;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+/* the steel rail and type guide stay put while the carriage slides past them */
+#rail{position:absolute;left:0;right:0;height:20px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(0,0,0,.6) 0 1px,transparent 1px 11px) 0 100%/100% 6px no-repeat,linear-gradient(#5b5751,#efe9dd 14%,#b9b2a6 34%,#7d776d 70%,#35322e);box-shadow:0 10px 18px rgba(0,0,0,.75)}
+#guide{position:absolute;left:-55px;width:110px;height:76px;overflow:visible;pointer-events:none;filter:drop-shadow(0 5px 7px rgba(0,0,0,.7))}
+#slug{transition:transform .04s}
+.hit #slug{transform:translateY(-11px)}
 /* movement starts only after the first layout, so the page never opens mid-slide */
-.ready #sheet{transition:transform .09s ease-out}
-.ready.ret #sheet{transition-duration:.28s}
+.ready #sheet,.ready #car,.ready #guide{transition:transform .09s ease-out}
+.ready.ret #sheet,.ready.ret #car{transition-duration:.28s}
 #foot{display:flex;justify-content:space-between;gap:16px;padding:12px 32px 18px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* Read view: an ordinary scrolling page */
 .read #stage{overflow-y:auto}
 .read #fade{position:static;height:auto!important;overflow:visible}
 .read #sheet::before{bottom:-3.4em}
-.read #sheet{position:relative;left:0;margin:84px auto 110px;transform:none!important;transition:none!important}
-@media(max-width:700px){#sheet{--pad:18px;width:calc(100% - 52px)}}
+.read #sheet{width:min(56ch,100% - 176px);position:relative;left:0;margin:84px auto 110px;transform:none!important;transition:none!important}
+.read #fade::after,.read #car,.read #rail,.read #guide{display:none}
+@media(max-width:700px){#sheet,.read #sheet{--pad:18px;width:calc(100% - 52px)}}
 </style>
 <main id="desk">
 <header id="top">
@@ -77,8 +91,18 @@ box-shadow:inset 0 0 80px rgba(140,90,25,.42),inset 0 0 10px rgba(92,54,10,.4),0
 <button class="b" id="fin">Final format</button>
 </header>
 <div id="stage">
+<div id="car" aria-hidden="true"><i class="lever"></i><i class="l knob"></i><i class="r knob"></i><i class="roll"></i><i class="l end"></i><i class="r end"></i></div>
 <div id="fade">
 <div id="sheet"><div id="mirror" aria-hidden="true"></div><textarea id="text" aria-label="Page" placeholder="Start typing." autocapitalize="sentences"></textarea></div></div>
+<div id="rail" aria-hidden="true"></div>
+<svg id="guide" viewBox="0 0 110 76" aria-hidden="true">
+<defs><linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4efe5"/><stop offset=".22" stop-color="#b5aea2"/><stop offset=".6" stop-color="#7b756b"/><stop offset="1" stop-color="#3f3b36"/></linearGradient></defs>
+<g id="slug"><path d="M49 40V13L52 8H58L61 13V40Z" fill="url(#steel)" stroke="#2b2926" stroke-width=".7"/></g>
+<path d="M0 22H40V15Q40 11 44 11T48 15V27H62V15Q62 11 66 11T70 15V22H110V28L98 60Q96 66 89 66H21Q14 66 12 60L0 28Z" fill="url(#steel)" stroke="#2b2926" stroke-width=".8"/>
+<path d="M8 32H102" stroke="#fff" stroke-opacity=".45"/>
+<path d="M30 38H80V48H30Z" fill="#15120f"/><path d="M30 43H80V48H30Z" fill="#8f2219"/>
+<g fill="#5a554d" stroke="#e8e2d6" stroke-width=".8"><circle cx="19" cy="42" r="4.500"/><circle cx="91" cy="42" r="4.500"/></g><path d="M16 45L22 39M88 39L94 45" stroke="#1c1a18" stroke-width="1.3"/>
+</svg>
 </div>
 <footer id="foot"><span id="count"></span><span id="state" role="status"></span></footer>
 
@@ -178,7 +202,7 @@ function open(id){closeFinal(true);cur=id;const d=doc();ta.value=d.text;$('title
 function add(){const now=Date.now(),d={id:'p'+now.toString(36)+Math.random().toString(36).slice(2,6),title:'',text:'',made:now,updated:0};docs.push(d);open(d.id);return d}
 function count(){const w=(ta.value.match(/\S+/g)||[]).length,g=+opt.goal||0;$('count').textContent=g?`${w.toLocaleString()} of ${g.toLocaleString()} words`:`${w.toLocaleString()} ${w===1?'word':'words'}`;$('count').style.color=g&&w>=g?'var(--gold)':''}
 
-/* ---------- the paper: it rolls up once the line being typed is two thirds of the way down ---------- */
+/* ---------- the paper: it rolls up so the line being typed meets the type guide ---------- */
 const spot=document.createElement('span'),t1=document.createTextNode(''),t2=document.createTextNode('');mir.append(t1,spot,t2);
 function layout(){
   const at=ta.selectionDirection==='backward'?ta.selectionStart:ta.selectionEnd,v=ta.value;
@@ -186,11 +210,15 @@ function layout(){
   const lh=parseFloat(getComputedStyle(sheet).lineHeight),w=sheet.clientWidth;
   ta.style.height=mir.offsetHeight+lh+'px';
   if(read)return;
-  const x=Math.min(spot.offsetLeft,w),top=Math.round(spot.offsetTop/lh)*lh;
-  const base=Math.min(lh*3,Math.round(stage.clientHeight*.68)-top-lh);
-  roll=Math.max(0,Math.min(roll,lh*3-base));
+  const W=stage.clientWidth,y=stage.clientHeight-82,x=Math.min(spot.offsetLeft,w),top=Math.round(spot.offsetTop/lh)*lh;
+  /* the carriage slides past a fixed type guide; on a phone there is no room, so the guide moves instead */
+  const slide=innerWidth>700,left=slide?W/2-x:(W-w)/2,strikeX=slide?W/2:left+x,pad=parseFloat(getComputedStyle(sheet).getPropertyValue('--pad')),base=y-top-lh;
+  roll=Math.max(0,Math.min(roll,Math.max(0,lh*3-base)));
   B.classList.toggle('ret',top!==lastTop);
-  sheet.style.transform=`translate(-50%,${base+roll}px)`;
+  $('fade').style.cssText=`height:${y+16}px;--sx:${left-pad}px;--sw:${w+2*pad}px`;
+  sheet.style.transform=`translate(${left-W/2}px,${base+roll}px)`;
+  $('car').style.cssText=`width:${w+2*pad+110}px;top:${y-28}px;transform:translateX(${left-pad-55}px)`;
+  $('rail').style.top=y+14+'px';$('guide').style.top=y-3+'px';$('guide').style.transform=`translateX(${strikeX}px)`;
   if(top===lastTop&&lastX<w*.87&&x>=w*.87&&typed)bell();
   lastTop=top;lastX=x;typed=false;
 }
@@ -209,7 +237,7 @@ function play(k){if(!+opt.sound||!audio())return;const r=.9+Math.random()*.2;
 function bell(){if(!+opt.sound||!audio())return;tone(2093,.16,.9);tone(4310,.05,.5);tone(5600,.02,.3)}
 
 /* ---------- typing ---------- */
-let quiet;
+let quiet,hit;
 const wake=()=>{clearTimeout(quiet);B.classList.remove('typing')};
 ta.addEventListener('beforeinput',e=>{if(!opt.lock)return;
   if(/^(delete|history)/.test(e.inputType)||ta.selectionStart!==ta.selectionEnd&&!e.isComposing){e.preventDefault();play('back')}});
@@ -217,6 +245,7 @@ ta.addEventListener('input',e=>{
   const d=doc();d.text=ta.value;touch(d);if(!d.title)list();roll=0;typed=true;
   const k=/^delete/.test(e.inputType)?'back':/Line|Paragraph/.test(e.inputType)?'ret':e.data===' '?'space':'key';
   play(k);layout();count();
+  if(k==='key'){stage.classList.add('hit');clearTimeout(hit);hit=setTimeout(()=>stage.classList.remove('hit'),70)}
   if(!read){B.classList.add('typing');clearTimeout(quiet);quiet=setTimeout(wake,4000)}
 });
 ta.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!opt.lock||ta.selectionStart===ta.selectionEnd){if(!document.execCommand('insertText',false,'    ')){ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new InputEvent('input',{data:' '}))}}}});
