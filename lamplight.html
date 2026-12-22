@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Lamplight typewriter</title>
-<meta name="claude:search" content="A distraction-free typewriter for writing manuscripts in the browser. A carriage head rides a metal rail under the line being typed, throws a cone of gold light up the page, clicks on every key and rings a bell near the margin. A Final format button typesets the draft as a manuscript, book or essay and exports it to Word. Near-black page, bone text, gold accent. Also a focus writing app, typewriter mode, or writing desk.">
+<title>Typewriter · Shreshta Sinha</title>
+<meta name="description" content="A typewriter in the browser. Write a page, then typeset it and export it to Word.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Palette and type follow shresinsneuro.github.io: one dark look in both themes */
-:root{color-scheme:dark;--bg:#0b0b0c;--text:#e9e4da;--muted:#8a857c;--line:#2a2928;--gold:#c9a24a;--lamp:.75;--size:20px}
+:root{color-scheme:dark;--bg:#0b0b0c;--text:#e9e4da;--muted:#8a857c;--line:#2a2928;--gold:#c9a24a;--size:18px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -31,8 +31,10 @@ button{cursor:pointer}
 #side button:hover,#side button.on{color:var(--text)}
 #side button.on::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:1px;background:var(--gold)}
 #side #new{margin-top:14px;color:var(--gold)}
+#home{align-self:flex-start;margin:0 0 14px;padding:7px 10px;font-size:13px;color:var(--muted);text-decoration:none;transition:color .2s}
+#home:hover{color:var(--gold)}
 </style>
-<nav id="side" aria-label="Pages"><h1>Lamplight</h1><div id="list"></div><button id="new">New page</button></nav>
+<nav id="side" aria-label="Pages"><a id="home" href="index.html">← Back to site</a><h1>Typewriter</h1><div id="list"></div><button id="new">New page</button></nav>
 
 <style>
 #desk{position:relative;display:flex;flex-direction:column;height:100%}
@@ -44,28 +46,44 @@ button{cursor:pointer}
 #menu{display:none}
 #top #fin{color:var(--gold);border:1px solid var(--gold);margin-left:8px;padding:0 16px}#top #fin:hover{background:var(--gold);color:var(--bg)}
 #stage{flex:1;position:relative;overflow:hidden;overflow:clip}
-#fade{position:absolute;inset:0 0 auto;overflow:hidden;overflow:clip;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.28) 22%,rgba(0,0,0,.6) 62%,#000 88%);mask-image:linear-gradient(transparent,rgba(0,0,0,.28) 22%,rgba(0,0,0,.6) 62%,#000 88%)}
-#sheet{position:absolute;top:0;left:50%;width:min(64ch,100% - 48px);font:var(--size)/1.7 "Courier Prime","Courier New",monospace;transition:transform .11s ease-out}
+#fade{position:absolute;inset:0 0 auto;overflow:hidden;overflow:clip}
+#fade::after{content:"";position:absolute;bottom:0;left:var(--sx,0);width:var(--sw,0);height:40px;background:linear-gradient(transparent,rgba(0,0,0,.42));pointer-events:none}
+/* the paper: --pad is its side margin */
+#sheet{--pad:46px;position:absolute;top:0;left:50%;width:min(44ch,100% - 48px);font:var(--size)/1.7 "Courier Prime","Courier New",monospace}
+#sheet::before{content:"";position:absolute;inset:-3.4em calc(var(--pad)*-1) -100vh;background:linear-gradient(90deg,rgba(90,70,30,.16),transparent 7%,transparent 93%,rgba(90,70,30,.16)),#f1ead9;border-radius:2px 2px 0 0;box-shadow:0 0 34px rgba(0,0,0,.7)}
 #text,#mirror{display:block;width:100%;margin:0;padding:0;border:0;font:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;tab-size:4}
-#text{resize:none;overflow:hidden;background:none;color:var(--text);caret-color:var(--gold);outline:0;border-radius:0}
-#text::placeholder{color:var(--muted)}
+#text{position:relative;resize:none;overflow:hidden;background:none;color:#1d1a17;caret-color:#a3271c;outline:0;border-radius:0}
+#text::placeholder{color:#756d5d}
 #mirror{position:absolute;top:0;left:0;visibility:hidden;pointer-events:none}
-#cone{position:absolute;left:0;bottom:0;width:1100px;height:560px;margin-left:-550px;pointer-events:none;opacity:var(--lamp);transition:transform .11s ease-out;
-background:conic-gradient(from -64deg at 50% 100%,transparent 0deg,rgba(201,162,74,.07) 12deg,rgba(214,176,92,.4) 44deg,rgba(255,226,160,.62) 64deg,rgba(214,176,92,.4) 84deg,rgba(201,162,74,.07) 116deg,transparent 128deg,transparent 360deg);
--webkit-mask-image:radial-gradient(circle at 50% 100%,#000 0,rgba(0,0,0,.62) 130px,rgba(0,0,0,.2) 330px,transparent 540px);mask-image:radial-gradient(circle at 50% 100%,#000 0,rgba(0,0,0,.62) 130px,rgba(0,0,0,.2) 330px,transparent 540px)}
-#rail{position:absolute;left:0;right:0;height:9px;background:linear-gradient(#77716a,#c8c0b2 22%,#57524c 55%,#1c1b1b);box-shadow:0 12px 22px rgba(0,0,0,.7);pointer-events:none}
-#head{position:absolute;left:-36px;top:-20px;width:72px;height:50px;transition:transform .11s ease-out;overflow:visible}
-#arm{transition:transform .07s}
-.hit #arm{transform:translateY(-7px)}
-.hit #cone{opacity:calc(var(--lamp) + .2)}
-.ret #sheet,.ret #cone,.ret #head{transition-duration:.26s}
-#trace{position:absolute;left:0;width:100%;height:60px;pointer-events:none}
+/* the carriage: roller, end plates, knobs and return lever. It slides with the paper */
+#car{position:absolute;left:0;height:50px;pointer-events:none}
+#car .roll{position:absolute;inset:2px 26px;background:linear-gradient(#0f0f0f,#4a4744 24%,#262423 52%,#090909)}
+#car .end{position:absolute;top:-5px;width:17px;height:60px;border-radius:4px;background:linear-gradient(90deg,#6d6962,#dcd6ca 45%,#6b665f)}
+#car .knob{position:absolute;top:6px;width:27px;height:38px;border-radius:5px;background:repeating-linear-gradient(rgba(0,0,0,.55) 0 1px,transparent 1px 4px),linear-gradient(#1b1a1a,#6a655e 30%,#2b2928 62%,#0d0d0d)}
+#car .l.end{left:20px}#car .r.end{right:20px}#car .l.knob{left:-7px}#car .r.knob{right:-7px}
+#car .lever{position:absolute;left:14px;top:-50px;width:9px;height:58px;border-radius:6px;background:linear-gradient(90deg,#837d74,#f4efe5 45%,#77716a);transform:rotate(-24deg);transform-origin:50% 100%;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+#mach{position:absolute;left:0;overflow:visible;filter:drop-shadow(0 -5px 10px rgba(0,0,0,.55))}
+#mach text{font:600 13px Inter,system-ui,sans-serif;text-anchor:middle;fill:#1d1a17;pointer-events:none}
+#mach .small text{font-size:9px}
+.key{cursor:pointer;transition:transform .07s}
+.key.dn,.key:active{transform:translateY(5px)}
+.key.held .cap{fill:#d9b45c}
+#bar{opacity:0}
+.hit #bar{opacity:1}
+#guide{position:absolute;left:-24px;width:48px;height:22px;overflow:visible;pointer-events:none}
+.hit #guide{margin-top:-3px}
+/* movement starts only after the first layout, so the page never opens mid-slide */
+.ready #sheet,.ready #car,.ready #guide{transition:transform .09s ease-out}
+.ready .ret #sheet,.ready .ret #car,.ready.ret #sheet,.ready.ret #car{transition-duration:.28s}
 #foot{display:flex;justify-content:space-between;gap:16px;padding:0 32px 18px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* Read view: an ordinary scrolling page */
 .read #stage{overflow-y:auto}
-.read #fade{position:static;height:auto!important;overflow:visible;-webkit-mask-image:none;mask-image:none}
-.read #sheet{position:relative;left:0;margin:32px auto 80px;transform:none!important;transition:none}
-.read #cone,.read #rail,.read #trace{display:none}
+.read #fade{position:static;height:auto!important;overflow:visible}
+.read #fade::after{display:none}
+.read #sheet::before{bottom:-3.4em}
+.read #sheet{position:relative;left:0;margin:84px auto 110px;transform:none!important;transition:none!important}
+.read #car,.read #mach,.read #guide{display:none}
+@media(max-width:700px){#sheet{--pad:18px}}
 </style>
 <main id="desk">
 <header id="top">
@@ -77,18 +95,24 @@ background:conic-gradient(from -64deg at 50% 100%,transparent 0deg,rgba(201,162,
 <button class="b" id="fin">Final format</button>
 </header>
 <div id="stage">
-<div id="fade"><div id="cone"></div>
-<div id="sheet"><div id="mirror" aria-hidden="true"></div><textarea id="text" aria-label="Manuscript" placeholder="Start typing." autocapitalize="sentences"></textarea></div></div>
-<canvas id="trace" aria-hidden="true"></canvas>
-<div id="rail"><svg id="head" viewBox="0 0 72 50" aria-hidden="true">
-<defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5b5650"/><stop offset=".3" stop-color="#2d2b2a"/><stop offset="1" stop-color="#121212"/></linearGradient></defs>
-<g id="arm"><path d="M34.5 18V5l1.500-4 1.500 4v13z" fill="#d8d0c1"/><path d="M29 11h14" stroke="#8a857c" stroke-width="2"/></g>
-<path d="M22 16h28l5 5H17z" fill="#ffe3a3"/>
-<rect x="6" y="19" width="60" height="26" rx="5" fill="url(#m)" stroke="#6b665f" stroke-width=".8"/>
-<path d="M11 21.500h50" stroke="#a39c90" stroke-width=".8"/>
-<circle cx="15" cy="33" r="3" fill="#0b0b0c" stroke="#8a857c"/><circle cx="57" cy="33" r="3" fill="#0b0b0c" stroke="#8a857c"/>
-<rect x="25" y="29" width="22" height="8" rx="1.500" fill="#c9a24a"/><path d="M29 33h3l1.500-3 2 5 1.500-2h6" fill="none" stroke="#0b0b0c"/>
-</svg></div>
+<div id="car" aria-hidden="true"><i class="lever"></i><i class="l knob"></i><i class="r knob"></i><i class="roll"></i><i class="l end"></i><i class="r end"></i></div>
+<div id="fade">
+<div id="sheet"><div id="mirror" aria-hidden="true"></div><textarea id="text" aria-label="Page" placeholder="Start typing." autocapitalize="sentences"></textarea></div></div>
+<svg id="mach" viewBox="0 0 780 330" aria-hidden="true">
+<defs>
+<linearGradient id="enamel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#55514c"/><stop offset=".07" stop-color="#34322f"/><stop offset=".5" stop-color="#232120"/><stop offset="1" stop-color="#131212"/></linearGradient>
+<linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6f1e7"/><stop offset=".5" stop-color="#969086"/><stop offset="1" stop-color="#4c4842"/></linearGradient>
+<radialGradient id="cream" cx=".42" cy=".32" r=".8"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#d9cfba"/></radialGradient>
+</defs>
+<path d="M96 4H684Q704 4 710 24L764 270Q770 322 730 326H50Q10 322 16 270L70 24Q76 4 96 4Z" fill="url(#enamel)" stroke="#6b665f"/>
+<path d="M104 16H676Q692 16 697 32L748 268Q753 308 722 312H58Q27 308 32 268L83 32Q88 16 104 16Z" fill="none" stroke="#c9a24a" stroke-opacity=".55" stroke-width="1.2"/>
+<path d="M254 4H526C520 66 462 100 390 100S260 66 254 4Z" fill="#070707" stroke="#6b665f"/>
+<g id="basket" stroke="#aaa397" stroke-width="2.6" stroke-linecap="round"></g>
+<line id="bar" x1="390" y1="92" x2="390" y2="-2" stroke="#efe9dc" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M180 40L352 6M600 40L428 6" stroke="#0a0a0a" stroke-width="10"/><path d="M180 44L352 10M600 44L428 10" stroke="#8f2219" stroke-width="3.5"/>
+<g id="spools"></g><g id="keys"></g>
+</svg>
+<svg id="guide" viewBox="0 0 48 22" aria-hidden="true"><path d="M3 9H45V22H3Z" fill="#0a0a0a"/><path d="M3 16H45V20H3Z" fill="#8f2219"/><path d="M10 22V6Q10 2 14 2T18 6V10H30V6Q30 2 34 2T38 6V22" fill="none" stroke="#d8d2c6" stroke-width="3"/></svg>
 </div>
 <footer id="foot"><span id="count"></span><span id="state" role="status"></span></footer>
 
@@ -116,9 +140,7 @@ background:conic-gradient(from -64deg at 50% 100%,transparent 0deg,rgba(201,162,
 </style>
 <section class="pop" id="setPop" aria-label="Settings" hidden>
 <label>Key sound<select id="sound"><option value="0">Off</option><option value=".35">Soft</option><option value="1">Full</option></select></label>
-<label>Lamp<input type="range" id="lamp" min="0" max="1" step=".05"></label>
 <label>Letter size<input type="range" id="size" min="15" max="30" step="1"></label>
-<label>Moves as you type<select id="move"><option value="head">The head</option><option value="paper">The paper</option></select></label>
 <label>No erasing<input type="checkbox" id="lock"></label>
 <label>Word goal<input type="number" id="goal" min="0" step="50" placeholder="None"></label>
 <hr><button id="full">Full screen</button>
@@ -160,9 +182,8 @@ background:conic-gradient(from -64deg at 50% 100%,transparent 0deg,rgba(201,162,
 <script>
 {
 const $=i=>document.getElementById(i),B=document.body,ta=$('text'),mir=$('mirror'),stage=$('stage'),sheet=$('sheet');
-const KEY='lamplight-v1',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const SAMPLE={id:'sample',title:'Sample page',made:0,updated:0,text:'The lamp was on before I sat down, which was strange, because I live alone.\n\nI told myself what anyone would. A loose switch. An old house. Then I saw the page in the typewriter, and the single line already waiting on it, and I understood that somebody else had started my book'};
-let docs=[],cur=null,opt={sound:'.35',lamp:.75,size:20,move:'head',lock:false,goal:0,look:'manuscript',author:''};
+const KEY='lamplight-v1';
+let docs=[],cur=null,opt={sound:'.35',size:18,lock:false,goal:0,look:'manuscript',author:''};
 let read=false,roll=0,lastTop=0,lastX=0,col=null,cloud='wait';
 
 /* ---------- storage: this browser first, then the writer's private cloud copy ---------- */
@@ -191,29 +212,59 @@ function open(id){closeFinal(true);cur=id;const d=doc();ta.value=d.text;$('title
 function add(){const now=Date.now(),d={id:'p'+now.toString(36)+Math.random().toString(36).slice(2,6),title:'',text:'',made:now,updated:0};docs.push(d);open(d.id);return d}
 function count(){const w=(ta.value.match(/\S+/g)||[]).length,g=+opt.goal||0;$('count').textContent=g?`${w.toLocaleString()} of ${g.toLocaleString()} words`:`${w.toLocaleString()} ${w===1?'word':'words'}`;$('count').style.color=g&&w>=g?'var(--gold)':''}
 
-/* ---------- the machine: put the caret's line on the rail ---------- */
+/* ---------- the machine: the caret's line sits at the strike point ---------- */
 const spot=document.createElement('span'),t1=document.createTextNode(''),t2=document.createTextNode('');mir.append(t1,spot,t2);
-let railY=0;
 function layout(){
   const at=ta.selectionDirection==='backward'?ta.selectionStart:ta.selectionEnd,v=ta.value;
   t1.data=v.slice(0,at);t2.data=v.slice(at)+'\u200b';
   const lh=parseFloat(getComputedStyle(sheet).lineHeight),w=sheet.clientWidth;
   ta.style.height=mir.offsetHeight+lh+'px';
   if(read)return;
-  const H=stage.clientHeight,W=stage.clientWidth;
-  railY=Math.round(H*(H<420?.7:.72));
-  const x=Math.min(spot.offsetLeft,w),top=Math.round(spot.offsetTop/lh)*lh;
-  const paper=opt.move==='paper',left=paper?W/2-x:(W-w)/2,hx=paper?W/2:left+x;
-  $('fade').style.height=railY-12+'px';$('rail').style.top=railY+'px';$('trace').style.top=railY+9+'px';
+  const H=stage.clientHeight,W=stage.clientWidth,M=Math.min(W-16,720),mh=M*330/780;
+  const y=Math.round(Math.max(H-mh-14,H*.5)),x=Math.min(spot.offsetLeft,w),top=Math.round(spot.offsetTop/lh)*lh;
+  /* the carriage slides and the strike point stays put; on a phone there is no room, so the strike point moves instead */
+  const slide=W>=620,left=slide?W/2-x:(W-w)/2,hit=slide?W/2:left+x,pad=parseFloat(getComputedStyle(sheet).getPropertyValue('--pad'));
+  $('fade').style.cssText=`height:${y+16}px;--sx:${left-pad}px;--sw:${w+2*pad}px`;
   roll=Math.max(0,Math.min(roll,top));
   B.classList.toggle('ret',top!==lastTop);
-  sheet.style.transform=`translate(${left-W/2}px,${railY-20-top-lh+roll}px)`;
-  $('cone').style.transform=$('head').style.transform=`translateX(${hx}px)`;
-  headX=hx;
+  sheet.style.transform=`translate(${left-W/2}px,${y-top-lh+roll}px)`;
+  const car=$('car'),ma=$('mach'),gd=$('guide');
+  car.style.width=w+2*pad+110+'px';car.style.top=y-28+'px';car.style.transform=`translateX(${left-pad-55}px)`;
+  ma.style.width=M+'px';ma.style.height=mh+'px';ma.style.top=y+10+'px';ma.style.left=(W-M)/2+'px';
+  gd.style.top=y+1+'px';gd.style.transform=`translateX(${hit}px)`;
   if(top===lastTop&&lastX<w*.87&&x>=w*.87&&typed)bell();
   lastTop=top;lastX=x;typed=false;
 }
-let typed=false,headX=0;
+let typed=false;
+const NS='http://www.w3.org/2000/svg',keyOf={};
+(()=>{
+  let h='';for(let i=0;i<25;i++){const a=Math.PI*(.08+.84*i/24),c=Math.cos(a),s=Math.sin(a);h+=`<path d="M${390+c*124} ${4+s*88}L${390+c*70} ${4+s*46}"/>`}
+  $('basket').innerHTML=h;
+  $('spools').innerHTML=[166,614].map(x=>`<circle cx="${x}" cy="54" r="33" fill="#0d0d0d" stroke="url(#chrome)" stroke-width="3"/><circle cx="${x}" cy="54" r="22" fill="none" stroke="#5d5851"/><path d="M${x-14} 54H${x+14}M${x} 40V68" stroke="#8a857c" stroke-width="3"/><circle cx="${x}" cy="54" r="6" fill="url(#chrome)"/>`).join('');
+  const put=(k,label,x,y,w=34)=>{const g=document.createElementNS(NS,'g'),r=17;g.setAttribute('class','key'+(label.length>1?' small':''));
+    g.innerHTML=`<rect x="${x-w/2}" y="${y-r+4}" width="${w}" height="${r*2}" rx="${r}" fill="#050505"/><rect x="${x-w/2}" y="${y-r}" width="${w}" height="${r*2}" rx="${r}" fill="url(#chrome)"/><rect class="cap" x="${x-w/2+3}" y="${y-r+3}" width="${w-6}" height="${r*2-6}" rx="${r-3}" fill="url(#cream)"/><text x="${x}" y="${y+(label.length>1?3.5:4.8)}"></text>`;
+    g.querySelector('text').textContent=label;g.dataset.x=x;keyOf[k]=g;$('keys').append(g);
+    g.addEventListener('mousedown',e=>e.preventDefault());g.addEventListener('click',e=>e.stopPropagation());
+    g.addEventListener('pointerdown',e=>{e.preventDefault();press(k)})};
+  ['1234567890-','qwertyuiop','asdfghjkl;','zxcvbnm,.?'].forEach((row,i)=>[...row].forEach((c,j)=>put(c,c.toUpperCase(),[138,162,174,198][i]+j*48,[128,170,212,254][i])));
+  put('back','BACK',676,128,56);put('ret','RETURN',678,212,64);put('shift','SHIFT',132,254,64);put('shift2','SHIFT',694,254,64);put(' ','',390,295,300);
+})();
+/* the drawn keys type too */
+let caps=false;
+function setCaps(v){caps=v;for(const k of['shift','shift2'])keyOf[k].classList.toggle('held',v)}
+function press(k){
+  if(read)return;if(k==='shift'||k==='shift2')return setCaps(!caps);
+  let a=ta.selectionStart,b=ta.selectionEnd,t='insertText',c=k;if(opt.lock)a=b;
+  if(k==='back'){if(opt.lock||!b)return play('back');if(a===b)a-=/[\udc00-\udfff]/.test(ta.value[a-1])?2:1;c='';t='deleteContentBackward'}
+  else if(k==='ret'){c='\n';t='insertLineBreak'}else if(caps){c=k.toUpperCase();setCaps(false)}
+  ta.setRangeText(c,a,b,'end');ta.dispatchEvent(new InputEvent('input',{data:t==='insertText'?c:null,inputType:t,bubbles:true}));
+}
+/* sink the matching key and swing its typebar up to the ribbon */
+function strike(k,ch){
+  const g=keyOf[k==='back'||k==='ret'?k:(ch||'').slice(-1).toLowerCase()];
+  if(g){g.classList.add('dn');setTimeout(()=>g.classList.remove('dn'),95)}
+  if(k==='key'){$('bar').setAttribute('x1',390+((g?+g.dataset.x:390)-390)*.42);stage.classList.add('hit');clearTimeout(hit);hit=setTimeout(()=>stage.classList.remove('hit'),75)}
+}
 
 /* ---------- sound, made on the spot ---------- */
 let ac,noise;
@@ -227,16 +278,6 @@ function play(k){if(!+opt.sound||!audio())return;const r=.9+Math.random()*.2;
   else if(k==='ret'){for(let i=0;i<7;i++)burst(1700+i*60,3,.28,.02,i*.026);burst(500,1,.8,.09,.2);tone(95,.5,.1,.2,50)}}
 function bell(){if(!+opt.sound||!audio())return;tone(2093,.16,.9);tone(4310,.05,.5);tone(5600,.02,.3)}
 
-/* ---------- typing rhythm: each key fires a spike that runs out along the rail ---------- */
-const cv=$('trace'),cx=cv.getContext('2d');let spikes=[],raf=0;
-function draw(now){
-  const W=cv.clientWidth,H=60,r=devicePixelRatio||1;if(cv.width!==Math.round(W*r)){cv.width=W*r;cv.height=H*r}
-  cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,W,H);spikes=spikes.filter(s=>now-s.t<2200);
-  for(const s of spikes)for(const dir of[-1,1]){const a=(now-s.t)/2200,x=headX+dir*(44+a*620);
-    cx.globalAlpha=(1-a)*.85;cx.strokeStyle='#c9a24a';cx.lineWidth=1.3;cx.beginPath();cx.moveTo(x-22,30);cx.lineTo(x-7,30);cx.lineTo(x-2,30-20*s.h);cx.lineTo(x+4,30+9*s.h);cx.quadraticCurveTo(x+10,31,x+22,30);cx.stroke()}
-  cx.globalAlpha=1;raf=spikes.length?requestAnimationFrame(draw):0}
-function fire(h){if(still||read)return;spikes.push({t:performance.now(),h});if(spikes.length>40)spikes.shift();if(!raf)raf=requestAnimationFrame(draw)}
-
 /* ---------- typing ---------- */
 let quiet,hit;
 const wake=()=>{clearTimeout(quiet);B.classList.remove('typing')};
@@ -245,8 +286,7 @@ ta.addEventListener('beforeinput',e=>{if(!opt.lock)return;
 ta.addEventListener('input',e=>{
   const d=doc();d.text=ta.value;touch(d);if(!d.title)list();roll=0;typed=true;
   const k=/^delete/.test(e.inputType)?'back':/Line|Paragraph/.test(e.inputType)?'ret':e.data===' '?'space':'key';
-  play(k);layout();count();fire(k==='ret'?1.3:k==='key'?.75+Math.random()*.35:.45);
-  if(k!=='back'){stage.classList.add('hit');clearTimeout(hit);hit=setTimeout(()=>stage.classList.remove('hit'),70)}
+  play(k);layout();count();strike(k,e.data);
   if(!read){B.classList.add('typing');clearTimeout(quiet);quiet=setTimeout(wake,4000)}
 });
 ta.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!opt.lock||ta.selectionStart===ta.selectionEnd){if(!document.execCommand('insertText',false,'    ')){ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new InputEvent('input',{data:' '}))}}}});
@@ -269,8 +309,8 @@ $('menu').onclick=()=>nav(true);$('shade').onclick=()=>nav(false);
 $('new').onclick=()=>{add();nav(false);if(read)setRead(false);ta.focus()};
 $('title').oninput=()=>{const d=doc();d.title=$('title').value;touch(d);list()};
 $('title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ta.focus()}};
-function apply(){for(const k of['sound','lamp','size','move'])$(k).value=opt[k];$('lock').checked=!!opt.lock;$('goal').value=opt.goal||'';B.style.setProperty('--lamp',opt.lamp);sheet.style.setProperty('--size',opt.size+'px')}
-for(const k of['sound','lamp','size','move','goal','lock'])$(k).oninput=e=>{opt[k]=k==='lock'?e.target.checked:e.target.value;if(k!=='goal')apply();saveLocal();layout();count();if(k==='sound')play('key')};
+function apply(){for(const k of['sound','size'])$(k).value=opt[k];$('lock').checked=!!opt.lock;$('goal').value=opt.goal||'';sheet.style.setProperty('--size',opt.size+'px')}
+for(const k of['sound','size','goal','lock'])$(k).oninput=e=>{opt[k]=k==='lock'?e.target.checked:e.target.value;if(k!=='goal')apply();saveLocal();layout();count();if(k==='sound')play('key')};
 $('full').onclick=()=>{pop();const r=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();if(r)r.catch(()=>toast('Full screen is not available here'));else if(!document.fullscreenEnabled)toast('Full screen is not available here')};
 let tt;function toast(m,undo){const[s,b]=$('toast').children;s.textContent=m;b.hidden=!undo;b.onclick=()=>{undo();$('toast').hidden=true};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?8000:2500)}
 $('copy').onclick=()=>{pop();navigator.clipboard.writeText(ta.value).then(()=>toast('Copied'),()=>{ta.focus();ta.select();toast('Text selected. Press Ctrl or Cmd + C')})};
@@ -355,8 +395,9 @@ function docx(){
 function start(kept){
   try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){merge(s.docs);cur=s.cur;Object.assign(opt,s.opt)}}catch(e){}
   if(kept&&kept.docs){merge(kept.docs);cur=kept.cur;Object.assign(opt,kept.opt)}
-  if(!live().length)docs.push({...SAMPLE});
-  apply();open(live().some(d=>d.id===cur)?cur:live()[0].id);
+  docs=docs.filter(d=>d.id!=='sample'||d.updated);
+  apply();if(live().length)open(live().some(d=>d.id===cur)?cur:live()[0].id);else add();
+  setTimeout(()=>B.classList.add('ready'),400);
   if(matchMedia('(pointer:fine)').matches)ta.focus({preventScroll:true});
 }
 start(window.claude?.hot?.data);

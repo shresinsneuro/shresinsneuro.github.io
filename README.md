@@ -12,5 +12,6 @@ Plain HTML/CSS. No build step. Hosted on GitHub Pages.
 - `brain.html` is My brain: a 3D model of my brain you can turn. `brain.js` draws `models/brain.glb` with three.js (loaded from a CDN).
 
 - `hobbies.html` is Hobbies: one small widget per hobby. `hobbies.js` draws and runs them.
+- `lamplight.html` is the typewriter, opened by the Typewrite button on About. Pages are saved in the visitor's own browser.
 - `_build_books.py` does the same for Books.
 - `_build_films.py` holds the ranked film list. Reorder or edit it, then run `python3 _build_films.py` to rebuild the Films pages.
