@@ -90,24 +90,6 @@
     };
   };
 
-  /* ---------- baking: build a tiramisu ---------- */
-  W.tiramisu = card => {
-    bg(card, "#f7e6cf", "#4a2512");
-    const lady = y => Array.from({ length: 6 }, (_, i) => `<rect x="${62 + i * 30}" y="${y}" width="28" height="24" rx="11" fill="#e3b06f" stroke="#b57a38" stroke-width="2"/><path d="M${68 + i * 30} ${y + 8}h14" stroke="#f6d8a2" stroke-width="3" stroke-linecap="round"/>`).join("");
-    const cream = y => `<path d="M58 ${y}q12-9 24 0t24 0 24 0 24 0 24 0 24 0 20 0V${y + 25}H58Z" fill="#fff6e2" stroke="#e7d2ac" stroke-width="2"/>`;
-    const L = [["Ladyfingers", lady(222)], ["Soaked in espresso", `<rect x="62" y="234" width="178" height="12" rx="6" fill="#5b2c12" opacity=".75"/>`], ["Mascarpone", cream(200)], ["More ladyfingers", lady(174)], ["More espresso", `<rect x="62" y="186" width="178" height="12" rx="6" fill="#5b2c12" opacity=".75"/>`], ["More mascarpone", cream(150)],
-      ["Dusted with cocoa", `<path d="M58 148q12-9 24 0t24 0 24 0 24 0 24 0 24 0 20 0v6H58Z" fill="#4a2512"/>` + Array.from({ length: 46 }, () => `<circle cx="${rnd(60, 240)}" cy="${rnd(134, 152)}" r="${rnd(1, 2.4)}" fill="#4a2512"/>`).join("")]];
-    const $ = svg(card, `<g transform="translate(0 -24)"><circle cx="150" cy="185" r="122" fill="#f0d3ae"/><g class="ly"></g><path d="M46 138V250Q46 256 52 256H248Q254 256 254 250V138" fill="#cfe8f3" fill-opacity=".28" stroke="#8fb4c4" stroke-width="5" stroke-linecap="round"/><path d="M60 154V226" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="M30 262H270" stroke="#b57a38" stroke-width="8" stroke-linecap="round"/></g>`);
-    const g = $(".ly"); let n = 0;
-    card.say("Click to add a layer");
-    return { poke() {
-      if (n >= L.length) { n = 0; g.innerHTML = ""; card.say("Eaten. Start again?"); return; }
-      const e = document.createElementNS("http://www.w3.org/2000/svg", "g"); e.innerHTML = L[n][1]; g.append(e);
-      if (!calm) e.animate([{ transform: "translateY(-90px)", opacity: 0 }, { transform: "translateY(4px)", opacity: 1, offset: .75 }, { transform: "none" }], { duration: 420, easing: "ease-in" });
-      n++; card.say(n === L.length ? "Dusted with cocoa. Chill overnight, then click to eat." : L[n - 1][0]);
-    } };
-  };
-
   /* ---------- sailing: move the wind around the boat ---------- */
   W.sail = card => {
     bg(card, "#bfe3f2", "#10304a");
@@ -137,26 +119,91 @@
     };
   };
 
-  /* ---------- cooking: the masala dabba ---------- */
-  W.masala = card => {
+  /* ---------- food: the masala dabba and a tiramisu; click a spice or the dish ---------- */
+  W.food = card => {
     bg(card, "#5c1030", "#ffe3b0");
     const S = [["Haldi", "turmeric", "#f2a81d"], ["Jeera", "cumin", "#8a5a2b"], ["Lal mirch", "red chilli", "#d12a1c"], ["Dhania", "coriander", "#a9a04a"], ["Rai", "mustard seed", "#33211a"], ["Garam masala", "warm spices", "#6b3a1c"], ["Elaichi", "cardamom", "#7fae57"]];
+    const lady = y => Array.from({ length: 6 }, (_, i) => `<rect x="${62 + i * 30}" y="${y}" width="28" height="24" rx="11" fill="#e3b06f" stroke="#b57a38" stroke-width="2"/><path d="M${68 + i * 30} ${y + 8}h14" stroke="#f6d8a2" stroke-width="3" stroke-linecap="round"/>`).join("");
+    const cream = y => `<path d="M58 ${y}q12-9 24 0t24 0 24 0 24 0 24 0 24 0 20 0V${y + 25}H58Z" fill="#fff6e2" stroke="#e7d2ac" stroke-width="2"/>`;
+    const L = [["Ladyfingers", lady(222)], ["Soaked in espresso", `<rect x="62" y="234" width="178" height="12" rx="6" fill="#5b2c12" opacity=".75"/>`], ["Mascarpone", cream(200)], ["More ladyfingers", lady(174)], ["More espresso", `<rect x="62" y="186" width="178" height="12" rx="6" fill="#5b2c12" opacity=".75"/>`], ["More mascarpone", cream(150)],
+      ["Dusted with cocoa", `<path d="M58 148q12-9 24 0t24 0 24 0 24 0 24 0 24 0 20 0v6H58Z" fill="#4a2512"/>` + Array.from({ length: 46 }, () => `<circle cx="${rnd(60, 240)}" cy="${rnd(134, 152)}" r="${rnd(1, 2.4)}" fill="#4a2512"/>`).join("")]];
     const pos = i => i ? [150 + 62 * Math.cos((i - 1) * Math.PI / 3), 162 + 62 * Math.sin((i - 1) * Math.PI / 3)] : [150, 162];
     const $ = svg(card, `<defs><radialGradient id="stl"><stop offset=".6" stop-color="#e8ebef"/><stop offset="1" stop-color="#9aa1ab"/></radialGradient></defs>
-      <g fill="none" stroke="#ffb84d" stroke-opacity=".22" stroke-width="2">${[118, 126, 134].map(r => `<circle cx="150" cy="162" r="${r}" stroke-dasharray="3 9"/>`).join("")}</g>
+      <g transform="translate(-8 10.4) scale(.8)"><g fill="none" stroke="#ffb84d" stroke-opacity=".22" stroke-width="2">${[118, 126, 134].map(r => `<circle cx="150" cy="162" r="${r}" stroke-dasharray="3 9"/>`).join("")}</g>
       <circle cx="150" cy="162" r="106" fill="url(#stl)" stroke="#6d737d" stroke-width="3"/><circle cx="150" cy="162" r="97" fill="#c6cbd2"/>
-      ${S.map((s, i) => { const [x, y] = pos(i); return `<g data-i="${i}"><circle cx="${x}" cy="${y}" r="29" fill="#f3f5f8" stroke="#7d848f" stroke-width="2.5"/><circle class="pile" cx="${x}" cy="${y}" r="24" fill="${s[2]}"/>${Array.from({ length: 26 }, () => { const a = rnd(0, 6.28), r = 22 * Math.sqrt(Math.random()); return `<ellipse cx="${x + r * Math.cos(a)}" cy="${y + r * Math.sin(a)}" rx="${i === 1 || i === 6 ? 3.6 : 1.8}" ry="${i === 6 ? 2.3 : 1.5}" transform="rotate(${rnd(0, 180)} ${x + r * Math.cos(a)} ${y + r * Math.sin(a)})" fill="${pick(["#ffffff55", "#00000040", "#00000026"])}"/>`; }).join("")}<circle class="rg" cx="${x}" cy="${y}" r="30" fill="none" stroke="#ffcf6b" stroke-width="4" opacity="0"/></g>`; }).join("")}<g class="dust"></g>`);
+      ${S.map((s, i) => { const [x, y] = pos(i); return `<g data-i="${i}"><circle cx="${x}" cy="${y}" r="29" fill="#f3f5f8" stroke="#7d848f" stroke-width="2.5"/><circle class="pile" cx="${x}" cy="${y}" r="24" fill="${s[2]}"/>${Array.from({ length: 26 }, () => { const a = rnd(0, 6.28), r = 22 * Math.sqrt(Math.random()); return `<ellipse cx="${x + r * Math.cos(a)}" cy="${y + r * Math.sin(a)}" rx="${i === 1 || i === 6 ? 3.6 : 1.8}" ry="${i === 6 ? 2.3 : 1.5}" transform="rotate(${rnd(0, 180)} ${x + r * Math.cos(a)} ${y + r * Math.sin(a)})" fill="${pick(["#ffffff55", "#00000040", "#00000026"])}"/>`; }).join("")}<circle class="rg" cx="${x}" cy="${y}" r="30" fill="none" stroke="#ffcf6b" stroke-width="4" opacity="0"/></g>`; }).join("")}<g class="dust"></g></g>
+      <g transform="translate(144 134) scale(.55)"><g class="ly"></g><path d="M46 138V250Q46 256 52 256H248Q254 256 254 250V138" fill="#cfe8f3" fill-opacity=".28" stroke="#8fb4c4" stroke-width="5" stroke-linecap="round"/><path d="M60 154V226" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="M30 262H270" stroke="#b57a38" stroke-width="8" stroke-linecap="round"/></g>`);
     const dust = $(".dust"), used = new Set();
-    card.say("Click a spice");
-    let next = 0;
+    // the tiramisu starts half built; each click adds a layer, and one more eats it
+    const ly = $(".ly"); let n = 0, next = 0;
+    const layer = drop => {
+      if (n >= L.length) { n = 0; ly.innerHTML = ""; card.say("Eaten. Start again?"); return; }
+      const e = document.createElementNS("http://www.w3.org/2000/svg", "g"); e.innerHTML = L[n][1]; ly.append(e);
+      if (drop && !calm) e.animate([{ transform: "translateY(-90px)", opacity: 0 }, { transform: "translateY(4px)", opacity: 1, offset: .75 }, { transform: "none" }], { duration: 420, easing: "ease-in" });
+      n++; card.say(n === L.length ? "Dusted with cocoa. Chill overnight, then click to eat." : L[n - 1][0]);
+    };
+    layer(); layer(); layer();
+    card.say("Click a spice, or the tiramisu");
     return {
       poke(x, y, key) {
-        let i = key ? next++ % 7 : S.findIndex((_, k) => Math.hypot(pos(k)[0] - x, pos(k)[1] - y) < 31); if (i < 0) return;
+        if (key ? next % 14 > 6 : x > 156 && y > 196) { next++; layer(true); return; }
+        x = (x + 8) / .8; y = (y - 10.4) / .8;     // into the spice box's own units
+        let i = key ? next++ % 14 : S.findIndex((_, k) => Math.hypot(pos(k)[0] - x, pos(k)[1] - y) < 31); if (i < 0) return;
         const [px, py] = pos(i); used.add(i);
         card.art.querySelector(`[data-i="${i}"] .rg`).setAttribute("opacity", 1);
         if (!calm) for (let k = 0; k < 16; k++) { const d = document.createElementNS("http://www.w3.org/2000/svg", "circle"); set(d, { cx: px, cy: py, r: rnd(1.5, 3.5), fill: S[i][2] }); dust.append(d); d.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${rnd(-60, 60)}px,${rnd(-90, -10)}px)`, opacity: 0 }], { duration: rnd(500, 1000), easing: "ease-out" }).onfinish = () => d.remove(); }
         if (used.size === 7) { card.say("All seven in. The tadka is ready."); setTimeout(() => { used.clear(); card.art.querySelectorAll(".rg").forEach(r => r.setAttribute("opacity", 0)); }, 1800); }
         else card.say(`${S[i][0]} (${S[i][1]})`);
+      }
+    };
+  };
+
+  /* ---------- archery: aim with the pointer, click to shoot ---------- */
+  W.archery = card => {
+    bg(card, "#cfe6ea", "#1f3324");
+    const X = 196, Y = 140, R = 80, BX = 62, BY = 232;   // target centre and radius, and where the bow is held
+    const rings = ["#fff", "#fff", "#26262b", "#26262b", "#3f8fd0", "#3f8fd0", "#dc3a30", "#dc3a30", "#f6cf3d", "#f6cf3d"];
+    const shaft = (len, tip) => `<path d="M${-len} 0H0" stroke="#5b3a1e" stroke-width="3" stroke-linecap="round"/><path d="M${-len} 0l-8-6h9l7 6-7 6h-9Z" fill="#dc3a30"/>${tip ? '<path d="M8 0L-3-4.5V4.5Z" fill="#4a4d57"/>' : ""}`;
+    const $ = svg(card, `
+      <path d="M0 208Q80 188 160 200T300 194V300H0Z" fill="#8fbf6a"/><path d="M0 240Q120 222 300 236V300H0Z" fill="#74a952"/>
+      <path d="M${X - 30} ${Y + 40}L${X - 56} 272M${X + 30} ${Y + 40}L${X + 56} 272M${X} ${Y}V258" stroke="#8b5a2b" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="${X}" cy="${Y}" r="${R + 6}" fill="#d9b978" stroke="#b08a48" stroke-width="3"/>
+      ${rings.map((c, i) => `<circle cx="${X}" cy="${Y}" r="${R - i * 8}" fill="${c}" stroke="${i === 3 ? "#fff" : "#26262b"}" stroke-width=".8"/>`).join("")}
+      <g class="hits"></g>
+      <g class="aim" fill="none" stroke="#1f3324" stroke-width="2"><circle r="9" fill="#fff" fill-opacity=".35"/><path d="M-14 0h8M6 0h8M0-14v8M0 6v8"/></g>
+      <g class="fly" opacity="0">${shaft(46, true)}</g>
+      <g class="bow"><path class="str" fill="none" stroke="#fffaf0" stroke-width="1.8"/><path d="M-12-66Q-2-60 2-46Q22 0 2 46Q-2 60-12 66" fill="none" stroke="#7a3f1c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12-11V11" stroke="#26262b" stroke-width="9" stroke-linecap="round"/><g class="nock">${shaft(52, true)}</g></g>
+      <text class="pts" x="282" y="284" font-size="17" font-weight="600" text-anchor="end" fill="#fff"></text>`);
+    const hits = $(".hits"), aim = $(".aim"), fly = $(".fly"), bow = $(".bow"), str = $(".str"), nock = $(".nock"), pts = $(".pts");
+    let ax = X, ay = Y, tx = X, ty = Y, sx = X, sy = Y, shot = null, pull = 1, n = 0, sum = 0;
+    const land = () => {
+      const d = Math.hypot(shot.x - X, shot.y - Y), s = d > R ? 0 : 10 - Math.min(9, Math.floor(d / 8)), a = Math.atan2(shot.y - BY, shot.x - BX) * 57.3;
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.innerHTML = shaft(30, false); g.setAttribute("transform", `translate(${shot.x} ${shot.y}) rotate(${a})`); hits.append(g);
+      n++; sum += s; pts.textContent = `${sum} / ${n * 10}`; card.say(`${s === 10 ? "Bullseye" : s ? `${s} points` : "Missed"}. Total ${sum} after ${n} of 6 arrows`); shot = null;
+    };
+    card.say("Click to shoot");
+    return {
+      move(x, y) { tx = clamp(x, 70, 290); ty = clamp(y, 40, 250); }, leave() { tx = X; ty = Y; },
+      poke(x, y, key) {
+        if (shot || pull < .9) return;
+        if (n >= 6) { n = sum = 0; hits.innerHTML = ""; pts.textContent = ""; }
+        if (key) shot = { x: sx, y: sy, p: 0 }; else { tx = ax = clamp(x, 70, 290); ty = ay = clamp(y, 40, 250); shot = { x: ax + rnd(-7, 7), y: ay + rnd(-7, 7), p: 0 }; }
+        pull = 0;
+      },
+      tick(t, dt) {
+        const k = calm ? 0 : t; ax += (tx - ax) * .2; ay += (ty - ay) * .2;
+        sx = ax + 9 * Math.sin(k / 610); sy = ay + 8 * Math.sin(k / 430 + 1);          // a hand is never quite steady
+        aim.setAttribute("transform", `translate(${sx} ${sy})`);
+        const to = shot || { x: sx, y: sy };
+        bow.setAttribute("transform", `translate(${BX} ${BY}) rotate(${Math.atan2(to.y - BY, to.x - BX) * 57.3})`);
+        if (shot) {
+          shot.p = calm ? 1 : Math.min(1, shot.p + dt / 300);
+          const p = shot.p, at = q => [BX + (shot.x - BX) * q, BY + (shot.y - BY) * q - 34 * Math.sin(Math.PI * q)], [x, y] = at(p), [u, v] = at(p - .03);
+          set(fly, { opacity: p < 1 ? 1 : 0, transform: `translate(${x} ${y}) rotate(${Math.atan2(y - v, x - u) * 57.3})` });
+          if (p >= 1) land();
+        } else pull = calm ? 1 : Math.min(1, pull + dt / 450);
+        const b = -12 - 26 * pull; str.setAttribute("d", `M-12-66L${b} 0L-12 66`);
+        set(nock, { opacity: shot ? 0 : Math.min(1, pull * 2), transform: `translate(${b + 60} 0)` });
       }
     };
   };
@@ -285,7 +332,7 @@
     };
   };
 
-  /* ---------- innovation philosophy: three glowing busts; click one to hear the idea ---------- */
+  /* ---------- philosophy: three glowing busts; click one to hear the idea ---------- */
   W.ideas = card => {
     bg(card, "#07101f", "#d9fbff");
     const C = "#5ef2ff";
