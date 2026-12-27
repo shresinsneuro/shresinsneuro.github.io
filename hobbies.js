@@ -1,12 +1,12 @@
 // Hobbies: one small interactive widget per hobby. Each entry in W gets its card and
 // returns { tick(t, dt), poke(x, y), move(x, y), leave() }, all optional. x and y are in the
-// card's own units: 300 x 300 for a square card, 618 x 300 for a wide one.
+// card's own units: every card is 300 x 300.
 (function () {
   const INK = "#14161f", calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const svg = (card, body, w = 300) => {
-    card.art.innerHTML = `<svg viewBox="0 0 ${w} 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${body}</svg>`;
+  const svg = (card, body) => {
+    card.art.innerHTML = `<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${body}</svg>`;
     return s => card.art.querySelector(s);
   };
   const set = (el, o) => { for (const k in o) el.setAttribute(k, o[k]); };
@@ -52,8 +52,8 @@
   W.bike = card => {
     bg(card, "#f3e7cf", "#3a1d16");
     const wheel = (c, x) => `<g class="${c}" transform="translate(${x} 214)"><circle r="44" fill="none" stroke="#1d1d22" stroke-width="5"/><circle r="39" fill="none" stroke="#c9ccd3" stroke-width="3"/><g class="spk">${Array.from({ length: 14 }, (_, i) => `<path d="M0 0L${38 * Math.cos(i * .4488)} ${38 * Math.sin(i * .4488)}" stroke="#a9adb7" stroke-width="1"/>`).join("")}<circle cx="30" cy="0" r="2.5" fill="#d01f2e"/></g><circle r="5" fill="#1d1d22"/></g>`;
-    const $ = svg(card, `
-      <circle cx="520" cy="84" r="34" fill="#f2b632"/>
+    const $ = svg(card, `<g transform="translate(-160 0)">
+      <circle cx="430" cy="78" r="22" fill="#f2b632"/>
       <g class="h1"><path d="M-40 230Q60 130 170 200T390 180T620 190T860 180T1080 200T1300 190V300H-40Z" fill="#c8d8a8"/></g>
       <g class="h2">${Array.from({ length: 14 }, (_, i) => `<g transform="translate(${i * 95 + 20} 226)"><path d="M0 0V-30" stroke="#6b4a2b" stroke-width="5"/><ellipse cy="-46" rx="${16 + i * 7 % 9}" ry="26" fill="${["#6fa552", "#4f8f45", "#87b457"][i % 3]}"/></g>`).join("")}</g>
       <rect y="226" width="618" height="80" fill="#4a4d57"/><g class="rd">${Array.from({ length: 16 }, (_, i) => `<rect x="${i * 90}" y="270" width="46" height="5" fill="#f3e7cf"/>`).join("")}</g>
@@ -66,7 +66,7 @@
       <path d="M270 112L338 70" stroke="#1d5a3c" stroke-width="30" stroke-linecap="round"/><path d="M336 70L360 92L386 106" stroke="#1d5a3c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="386" cy="107" r="7" fill="#a3683f"/>
       <circle cx="358" cy="46" r="19" fill="#a3683f"/><path d="M336 46Q338 18 362 22Q382 26 380 44Z" fill="#fff" stroke="#1d1d22" stroke-width="2"/><path d="M346 27l20 12M356 22l18 14" stroke="#d01f2e" stroke-width="3"/><circle cx="368" cy="49" r="6.5" fill="#dff3ff" stroke="#1d1d22" stroke-width="2"/>
       <g class="legA"></g>
-      <g transform="translate(88 136)"><circle r="46" fill="#fffaf0" stroke="#3a1d16" stroke-width="4"/><path class="ndl" d="M0 6L0-33" stroke="#d01f2e" stroke-width="4" stroke-linecap="round"/><circle r="5" fill="#3a1d16"/><text class="mph" y="30" font-size="15" font-weight="600" text-anchor="middle" fill="#3a1d16">0</text></g>`, 618);
+      <g transform="translate(207 94) scale(.72)"><circle r="46" fill="#fffaf0" stroke="#3a1d16" stroke-width="4"/><path class="ndl" d="M0 6L0-33" stroke="#d01f2e" stroke-width="4" stroke-linecap="round"/><circle r="5" fill="#3a1d16"/><text class="mph" y="30" font-size="15" font-weight="600" text-anchor="middle" fill="#3a1d16">0</text></g></g>`);
     const spk = card.art.querySelectorAll(".spk"), h1 = $(".h1"), h2 = $(".h2"), rd = $(".rd"), ndl = $(".ndl"), mph = $(".mph"), A = $(".legA"), B = $(".legB"), crk = $(".crk");
     let v = 6, x = 0, miles = 0, spin = 0;
     const leg = (a, c) => {                       // hip to pedal, knee bent forward
@@ -198,22 +198,6 @@
     };
   };
 
-  /* ---------- fashion: shuffle an outfit ---------- */
-  W.fashion = card => {
-    bg(card, "#101012", "#f5f1ea");
-    const top = [["leather jacket", "#8a4b22", 1], ["green plaid", "#1d5a3c", 2], ["white linen", "#f3efe6", 0], ["navy blazer", "#25335c", 1], ["black turtleneck", "#2c2c32", 3], ["nehru jacket", "#b8452f", 4]], bot = [["brown trousers", "#5b4636"], ["raw denim", "#33507d"], ["cream chinos", "#d9c7a0"], ["charcoal wool", "#44464f"]], sho = [["white sneakers", "#fff"], ["loafers", "#5a2c12"], ["chelsea boots", "#1f1a18"]];
-    const $ = svg(card, `<path d="M150-10L50 280H250Z" fill="#fff" opacity=".07"/><ellipse cx="150" cy="268" rx="96" ry="13" fill="#2b2b30"/><g class="fit"></g>`);
-    const g = $(".fit"); let o = [0, 0, 0], roll = 0, last = 0;
-    const draw = () => {
-      const [t, b, s] = [top[o[0]], bot[o[1]], sho[o[2]]];
-      g.innerHTML = `<path d="M128 168L122 254H143L150 190L157 254H178L172 168Z" fill="${b[1]}"/><path d="M116 252H144V264H112Q110 256 116 252ZM156 252H184Q190 256 188 264H156Z" fill="${s[1]}" stroke="#0006"/><path d="M122 92Q150 84 178 92L198 110L206 178L190 180L182 128V176H118V128L110 180L94 178L102 110Z" fill="${t[1]}"/>${t[2] === 1 ? `<path d="M136 90L150 130L164 90Z" fill="#f3efe6"/><path d="M150 130V176M136 90L130 108L150 130L170 108L164 90" fill="none" stroke="#0008" stroke-width="2.5"/>` : t[2] === 2 ? `<g stroke="#0b2c22" stroke-width="3" opacity=".7"><path d="M118 110H182M118 130H182M118 150H182M130 92V176M150 92V176M170 92V176"/></g><path d="M150 92V126" stroke="#d9c98a" stroke-width="2.5"/>` : t[2] === 3 ? `<rect x="137" y="76" width="26" height="18" rx="5" fill="${t[1]}"/>` : t[2] === 4 ? `<path d="M150 90V176" stroke="#0007" stroke-width="2"/>${[104, 122, 140, 158].map(y => `<circle cx="150" cy="${y}" r="2.6" fill="#f2c46a"/>`).join("")}<rect x="139" y="82" width="22" height="11" rx="3" fill="${t[1]}"/>` : `<path d="M140 90L150 112L160 90" fill="none" stroke="#0005" stroke-width="2.5"/><path d="M150 112V176" stroke="#0002" stroke-width="2"/>`}<path d="M144 70H156V${t[2] === 3 ? 80 : 90}H144Z" fill="#a3683f"/><circle cx="150" cy="58" r="20" fill="#a3683f"/><path d="M129 58Q126 34 150 35T171 56Q164 46 148 46Q134 48 129 58Z" fill="#17120f"/><g fill="#dff3ff" fill-opacity=".35" stroke="#fff" stroke-width="2"><circle cx="142" cy="60" r="6.5"/><circle cx="159" cy="60" r="6.5"/></g><path d="M145 71q6 4 11 0" stroke="#17120f" stroke-width="2" fill="none"/>`;
-      card.say(roll ? "..." : `${t[0]}, ${b[0]}, ${s[0]}`);
-    };
-    const mix = () => { o = [Math.floor(rnd(0, top.length)), Math.floor(rnd(0, bot.length)), Math.floor(rnd(0, sho.length))]; };
-    draw(); card.say("Click for a new fit");
-    return { poke() { roll = calm ? 1 : 700; }, tick(t, dt) { if (!roll) return; roll = Math.max(0, roll - dt); if (t - last > 85 || !roll) { last = t; mix(); draw(); } } };
-  };
-
   /* ---------- electronics: solder six joints and light the neuron ---------- */
   W.solder = card => {
     bg(card, "#0e5c3a");
@@ -242,39 +226,40 @@
     };
   };
 
-  /* ---------- pets: every animal I have kept, each one alive; click one ---------- */
+  /* ---------- pets: every animal I have kept, all together; click one ---------- */
   W.pets = card => {
     bg(card, "#f6ecd6", "#3a2a1c");
     const O = 'stroke="#2b211a" stroke-width="1.6" stroke-linejoin="round"';
-    const perch = '<path d="M-26 22H26" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/>';
+    const S = 1.2;                                // how big the animals are drawn
     // EDIT: the animals. k is how each one moves: walk, bird, fish, eel or shrimp
     const A = [
-      { n: "Guinea pig", k: "walk", x: 50, y: 62, art: `<ellipse cx="-2" cy="2" rx="25" ry="15" fill="#c8874a" ${O}/><ellipse cx="15" cy="1" rx="9" ry="10" fill="#f3e2c4"/><ellipse cx="7" cy="-12" rx="5" ry="3.5" fill="#9c5d33" ${O}/><circle cx="16" cy="-4" r="2.2" fill="#111"/><circle cx="23" cy="2" r="1.6" fill="#d77a8a"/><path d="M-14 16v3M10 16v3" stroke="#d77a8a" stroke-width="3" stroke-linecap="round"/>` },
-      { n: "Fancy rat", k: "walk", x: 150, y: 62, art: `<g transform="translate(-2 12) scale(.8)"><path d="M-26-4Q-46 0-50-18" fill="none" stroke="#e79aa8" stroke-width="4.5" stroke-linecap="round"/><path d="M-28 0Q-32-27-2-27Q18-28 34-9Q37-1 26 0Z" fill="#fffaf2" stroke="#2b211a" stroke-width="2.2"/><path d="M4-26Q18-28 34-9Q37-1 26 0Q10-8 4-26Z" fill="#6f727c"/><circle cx="10" cy="-26" r="8" fill="#6f727c" stroke="#2b211a" stroke-width="2"/><circle cx="23" cy="-14" r="2.4" fill="#111"/><circle cx="35" cy="-8" r="3" fill="#e0607a"/><path d="M-14 0v5M14 0v5" stroke="#e79aa8" stroke-width="4.5" stroke-linecap="round"/></g>` },
-      { n: "Rabbits", k: "walk", x: 250, y: 62, art: `<circle cx="-23" cy="4" r="5" fill="#fff" ${O}/><ellipse cx="-4" cy="4" rx="21" ry="15" fill="#b9a58f" ${O}/><g transform="rotate(-16 10 -18)"><ellipse cx="10" cy="-20" rx="4.5" ry="13" fill="#b9a58f" ${O}/><ellipse cx="10" cy="-20" rx="2" ry="8" fill="#e9a3ad"/></g><g transform="rotate(12 18 -18)"><ellipse cx="18" cy="-20" rx="4.5" ry="13" fill="#b9a58f" ${O}/><ellipse cx="18" cy="-20" rx="2" ry="8" fill="#e9a3ad"/></g><circle cx="15" cy="-4" r="10" fill="#b9a58f" ${O}/><circle cx="18" cy="-6" r="2.2" fill="#111"/><circle cx="24.5" cy="-1" r="1.5" fill="#d77a8a"/>` },
-      { n: "Budgies", k: "bird", x: 50, y: 120, art: `${perch}<path d="M-6 12L-18 25L-12 27L-1 15Z" fill="#2c6fb0" ${O}/><ellipse cx="0" cy="3" rx="12" ry="16" transform="rotate(-12)" fill="#7ccb3b" ${O}/><path d="M-8-3Q-13 10-4 16Q2 6 0-3Z" fill="#5a9f2a" ${O}/><circle cx="3" cy="-14" r="9" fill="#f5e04a" ${O}/><path d="M-5-18q3 2 6 0M-6-13q3 2 6 0" stroke="#222" stroke-width="1.2" fill="none"/><circle cx="7" cy="-8" r="2" fill="#5b5bd6"/><path d="M11-16Q17-13 11-9Z" fill="#e9b98a" stroke="#2b211a" stroke-width="1"/><circle cx="6" cy="-16" r="1.6" fill="#111"/><path d="M-2 18v4M4 18v4" stroke="#e79aa8" stroke-width="2"/>` },
-      { n: "Rose-ringed parakeets", k: "bird", x: 150, y: 120, art: `${perch}<path d="M-5 12L-25 27L-20 30L0 15Z" fill="#4f9a3a" ${O}/><ellipse cx="0" cy="3" rx="11" ry="16" transform="rotate(-12)" fill="#6cc24a" ${O}/><circle cx="3" cy="-14" r="9" fill="#6cc24a" ${O}/><path d="M-5-8Q4-3 12-10" stroke="#f29bb0" stroke-width="1.8" fill="none"/><path d="M-5-6Q4-1 12-8" stroke="#111" stroke-width="2.2" fill="none"/><path d="M10-17Q19-16 15-7Q13-10 10-9Z" fill="#d62828" stroke="#2b211a" stroke-width="1"/><circle cx="6" cy="-16" r="2" fill="#111" stroke="#f0a040" stroke-width="1"/><path d="M-2 18v4M4 18v4" stroke="#8a8f98" stroke-width="2"/>` },
-      { n: "Finches", k: "bird", x: 250, y: 120, art: `${perch}<path d="M-11 6L-25 1L-23 9L-10 11Z" fill="#222" ${O}/><path d="M-21 3v6M-16 4v6" stroke="#fff" stroke-width="1.4"/><ellipse cx="0" cy="5" rx="13" ry="12" fill="#9b9b9b" ${O}/><ellipse cx="4" cy="10" rx="8" ry="5.5" fill="#f4eadb"/><circle cx="7" cy="-7" r="8" fill="#a7a7a7" ${O}/><circle cx="9" cy="-4" r="3.4" fill="#f08a3c"/><path d="M5-11v6" stroke="#111" stroke-width="1.3"/><path d="M13-10L20-7L13-4Z" fill="#ef5a2a" stroke="#2b211a" stroke-width="1"/><circle cx="9" cy="-9" r="1.6" fill="#111"/><path d="M-2 17v5M4 17v5" stroke="#ef8a5a" stroke-width="2"/>` },
-      { n: "Angelfish", k: "fish", x: 50, y: 198, art: `<g transform="scale(.78)"><path d="M-4-8Q2-28 8-34Q10-18 8-7Z" fill="#dcd6c4" ${O}/><path d="M-4 8Q2 28 8 34Q10 18 8 7Z" fill="#dcd6c4" ${O}/><path d="M-14 0L-27-11L-24 0L-27 11Z" fill="#dcd6c4" ${O}/><path d="M-16 0Q-4-16 16-2Q18 0 16 2Q-4 16-16 0Z" fill="#f1eee4" ${O}/><path d="M-7-9V9M3-9V9" stroke="#222" stroke-width="2.6"/><circle cx="10" cy="-2" r="1.9" fill="#111"/></g>` },
-      { n: "Cichlids", k: "fish", x: 150, y: 198, art: `<path d="M-18 0L-30-10L-27 0L-30 10Z" fill="#2f56b8" ${O}/><path d="M-12-7Q0-18 14-8Z" fill="#2f56b8" ${O}/><ellipse rx="19" ry="10" fill="#4f7fe0" ${O}/><path d="M-8-8V8M-1-10V10M6-9V9" stroke="#23408f" stroke-width="2.4" opacity=".75"/><circle cx="12" cy="-2" r="2" fill="#111"/><path d="M17 3h3" stroke="#2b211a" stroke-width="1.2"/>` },
-      { n: "Parrot fish", k: "fish", x: 250, y: 198, art: `<path d="M-14 0L-25-9L-22 0L-25 9Z" fill="#ff8a3d" ${O}/><path d="M-8-10Q2-19 10-10Z" fill="#ff6a1f" ${O}/><ellipse rx="15" ry="13" fill="#ff7a2f" ${O}/><path d="M13 1q4 0 3 4q-3 0-3-4" fill="#ffb36b" stroke="#2b211a" stroke-width="1"/><circle cx="7" cy="-4" r="2.6" fill="#fff"/><circle cx="7.6" cy="-4" r="1.4" fill="#111"/><path d="M-2 4q4 5 8 1" fill="#ff9a50" stroke="#2b211a" stroke-width="1"/>` },
-      { n: "Eels", k: "eel", x: 100, y: 262, art: `<path class="eb" fill="none" stroke="#2b211a" stroke-width="9" stroke-linecap="round"/><path class="eb" fill="none" stroke="#5d6b45" stroke-width="6" stroke-linecap="round"/><g class="eh"><ellipse rx="6" ry="4.5" fill="#5d6b45" ${O}/><circle cx="2" cy="-1.5" r="1.4" fill="#fff"/></g>` },
-      { n: "Shrimp", k: "shrimp", x: 200, y: 262, art: `<g class="an"><path d="M13-3Q28-14 33-23M13-1Q30-6 37-9" fill="none" stroke="#e3342f" stroke-width="1.2"/></g><path d="M-4 4v6M2 4v6M8 3v5" stroke="#c0281f" stroke-width="1.3"/><path d="M-18-2L-27-9L-26 6Z" fill="#e3342f" ${O}/><path d="M-18-2Q-8-12 6-8Q16-4 14 5Q4 2-6 4Q-14 6-18-2Z" fill="#e3342f" ${O}/><path d="M-10-6q2 5 0 9M-3-8q2 6 0 11M4-8q2 6 0 11" stroke="#a91d17" stroke-width="1" fill="none"/><circle cx="11" cy="-3" r="1.6" fill="#111"/>` }
+      { n: "Guinea pig", k: "walk", x: 60, y: 148, art: `<ellipse cx="-2" cy="2" rx="25" ry="15" fill="#c8874a" ${O}/><ellipse cx="15" cy="1" rx="9" ry="10" fill="#f3e2c4"/><ellipse cx="7" cy="-12" rx="5" ry="3.5" fill="#9c5d33" ${O}/><circle cx="16" cy="-4" r="2.2" fill="#111"/><circle cx="23" cy="2" r="1.6" fill="#d77a8a"/><path d="M-14 16v3M10 16v3" stroke="#d77a8a" stroke-width="3" stroke-linecap="round"/>` },
+      { n: "Fancy rat", k: "walk", x: 148, y: 148, art: `<g transform="translate(-2 12) scale(.8)"><path d="M-26-4Q-46 0-50-18" fill="none" stroke="#e79aa8" stroke-width="4.5" stroke-linecap="round"/><path d="M-28 0Q-32-27-2-27Q18-28 34-9Q37-1 26 0Z" fill="#fffaf2" stroke="#2b211a" stroke-width="2.2"/><path d="M4-26Q18-28 34-9Q37-1 26 0Q10-8 4-26Z" fill="#6f727c"/><circle cx="10" cy="-26" r="8" fill="#6f727c" stroke="#2b211a" stroke-width="2"/><circle cx="23" cy="-14" r="2.4" fill="#111"/><circle cx="35" cy="-8" r="3" fill="#e0607a"/><path d="M-14 0v5M14 0v5" stroke="#e79aa8" stroke-width="4.5" stroke-linecap="round"/></g>` },
+      { n: "Rabbits", k: "walk", x: 232, y: 148, art: `<circle cx="-23" cy="4" r="5" fill="#fff" ${O}/><ellipse cx="-4" cy="4" rx="21" ry="15" fill="#b9a58f" ${O}/><g transform="rotate(-16 10 -18)"><ellipse cx="10" cy="-20" rx="4.5" ry="13" fill="#b9a58f" ${O}/><ellipse cx="10" cy="-20" rx="2" ry="8" fill="#e9a3ad"/></g><g transform="rotate(12 18 -18)"><ellipse cx="18" cy="-20" rx="4.5" ry="13" fill="#b9a58f" ${O}/><ellipse cx="18" cy="-20" rx="2" ry="8" fill="#e9a3ad"/></g><circle cx="15" cy="-4" r="10" fill="#b9a58f" ${O}/><circle cx="18" cy="-6" r="2.2" fill="#111"/><circle cx="24.5" cy="-1" r="1.5" fill="#d77a8a"/>` },
+      { n: "Budgies", k: "bird", x: 122, y: 74, art: `<path d="M-6 12L-18 25L-12 27L-1 15Z" fill="#2c6fb0" ${O}/><ellipse cx="0" cy="3" rx="12" ry="16" transform="rotate(-12)" fill="#7ccb3b" ${O}/><path d="M-8-3Q-13 10-4 16Q2 6 0-3Z" fill="#5a9f2a" ${O}/><circle cx="3" cy="-14" r="9" fill="#f5e04a" ${O}/><path d="M-5-18q3 2 6 0M-6-13q3 2 6 0" stroke="#222" stroke-width="1.2" fill="none"/><circle cx="7" cy="-8" r="2" fill="#5b5bd6"/><path d="M11-16Q17-13 11-9Z" fill="#e9b98a" stroke="#2b211a" stroke-width="1"/><circle cx="6" cy="-16" r="1.6" fill="#111"/><path d="M-2 18v4M4 18v4" stroke="#e79aa8" stroke-width="2"/>` },
+      { n: "Rose-ringed parakeets", k: "bird", x: 182, y: 74, art: `<path d="M-5 12L-25 27L-20 30L0 15Z" fill="#4f9a3a" ${O}/><ellipse cx="0" cy="3" rx="11" ry="16" transform="rotate(-12)" fill="#6cc24a" ${O}/><circle cx="3" cy="-14" r="9" fill="#6cc24a" ${O}/><path d="M-5-8Q4-3 12-10" stroke="#f29bb0" stroke-width="1.8" fill="none"/><path d="M-5-6Q4-1 12-8" stroke="#111" stroke-width="2.2" fill="none"/><path d="M10-17Q19-16 15-7Q13-10 10-9Z" fill="#d62828" stroke="#2b211a" stroke-width="1"/><circle cx="6" cy="-16" r="2" fill="#111" stroke="#f0a040" stroke-width="1"/><path d="M-2 18v4M4 18v4" stroke="#8a8f98" stroke-width="2"/>` },
+      { n: "Finches", k: "bird", x: 243, y: 74, art: `<path d="M-11 6L-25 1L-23 9L-10 11Z" fill="#222" ${O}/><path d="M-21 3v6M-16 4v6" stroke="#fff" stroke-width="1.4"/><ellipse cx="0" cy="5" rx="13" ry="12" fill="#9b9b9b" ${O}/><ellipse cx="4" cy="10" rx="8" ry="5.5" fill="#f4eadb"/><circle cx="7" cy="-7" r="8" fill="#a7a7a7" ${O}/><circle cx="9" cy="-4" r="3.4" fill="#f08a3c"/><path d="M5-11v6" stroke="#111" stroke-width="1.3"/><path d="M13-10L20-7L13-4Z" fill="#ef5a2a" stroke="#2b211a" stroke-width="1"/><circle cx="9" cy="-9" r="1.6" fill="#111"/><path d="M-2 17v5M4 17v5" stroke="#ef8a5a" stroke-width="2"/>` },
+      { n: "Angelfish", k: "fish", x: 58, y: 217, art: `<g transform="scale(.78)"><path d="M-4-8Q2-28 8-34Q10-18 8-7Z" fill="#dcd6c4" ${O}/><path d="M-4 8Q2 28 8 34Q10 18 8 7Z" fill="#dcd6c4" ${O}/><path d="M-14 0L-27-11L-24 0L-27 11Z" fill="#dcd6c4" ${O}/><path d="M-16 0Q-4-16 16-2Q18 0 16 2Q-4 16-16 0Z" fill="#f1eee4" ${O}/><path d="M-7-9V9M3-9V9" stroke="#222" stroke-width="2.6"/><circle cx="10" cy="-2" r="1.9" fill="#111"/></g>` },
+      { n: "Cichlids", k: "fish", x: 146, y: 216, art: `<path d="M-18 0L-30-10L-27 0L-30 10Z" fill="#2f56b8" ${O}/><path d="M-12-7Q0-18 14-8Z" fill="#2f56b8" ${O}/><ellipse rx="19" ry="10" fill="#4f7fe0" ${O}/><path d="M-8-8V8M-1-10V10M6-9V9" stroke="#23408f" stroke-width="2.4" opacity=".75"/><circle cx="12" cy="-2" r="2" fill="#111"/><path d="M17 3h3" stroke="#2b211a" stroke-width="1.2"/>` },
+      { n: "Parrot fish", k: "fish", x: 232, y: 216, art: `<path d="M-14 0L-25-9L-22 0L-25 9Z" fill="#ff8a3d" ${O}/><path d="M-8-10Q2-19 10-10Z" fill="#ff6a1f" ${O}/><ellipse rx="15" ry="13" fill="#ff7a2f" ${O}/><path d="M13 1q4 0 3 4q-3 0-3-4" fill="#ffb36b" stroke="#2b211a" stroke-width="1"/><circle cx="7" cy="-4" r="2.6" fill="#fff"/><circle cx="7.6" cy="-4" r="1.4" fill="#111"/><path d="M-2 4q4 5 8 1" fill="#ff9a50" stroke="#2b211a" stroke-width="1"/>` },
+      { n: "Eels", k: "eel", x: 96, y: 264, art: `<path class="eb" fill="none" stroke="#2b211a" stroke-width="9" stroke-linecap="round"/><path class="eb" fill="none" stroke="#5d6b45" stroke-width="6" stroke-linecap="round"/><g class="eh"><ellipse rx="6" ry="4.5" fill="#5d6b45" ${O}/><circle cx="2" cy="-1.5" r="1.4" fill="#fff"/></g>` },
+      { n: "Shrimp", k: "shrimp", x: 202, y: 264, art: `<g class="an"><path d="M13-3Q28-14 33-23M13-1Q30-6 37-9" fill="none" stroke="#e3342f" stroke-width="1.2"/></g><path d="M-4 4v6M2 4v6M8 3v5" stroke="#c0281f" stroke-width="1.3"/><path d="M-18-2L-27-9L-26 6Z" fill="#e3342f" ${O}/><path d="M-18-2Q-8-12 6-8Q16-4 14 5Q4 2-6 4Q-14 6-18-2Z" fill="#e3342f" ${O}/><path d="M-10-6q2 5 0 9M-3-8q2 6 0 11M4-8q2 6 0 11" stroke="#a91d17" stroke-width="1" fill="none"/><circle cx="11" cy="-3" r="1.6" fill="#111"/>` }
     ];
-    const bubbles = Array.from({ length: 7 }, (_, i) => ({ x: 20 + i * 42 + rnd(-8, 8), y: rnd(180, 300), r: rnd(1.5, 3.2), s: rnd(.012, .025) }));
+    const bubbles = Array.from({ length: 7 }, (_, i) => ({ x: 20 + i * 42 + rnd(-8, 8), y: rnd(186, 300), r: rnd(1.5, 3.2), s: rnd(.012, .025) }));
     const $ = svg(card, `<defs><linearGradient id="petWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3d1"/><stop offset="1" stop-color="#1f5f86"/></linearGradient></defs>
-      <rect width="300" height="300" fill="#f6ecd6"/><rect y="168" width="300" height="132" fill="url(#petWater)"/>
-      <path d="M0 168q12-5 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0" fill="none" stroke="#bfe8f3" stroke-width="2"/>
+      <rect width="300" height="300" fill="#f6ecd6"/><path d="M300 98Q190 104 84 100" fill="none" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round"/>
+      <path d="M0 170Q75 162 150 168T300 166V190H0Z" fill="#9cc069"/><rect y="180" width="300" height="120" fill="url(#petWater)"/>
+      <path d="M0 180q12-5 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0" fill="none" stroke="#bfe8f3" stroke-width="2"/>
       <path d="M0 293q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0V300H0Z" fill="#e6cf98"/>
       <g class="bub" fill="none" stroke="#d8f3fb" stroke-width="1"></g>
-      ${A.map((a, i) => `<g class="pet" data-i="${i}">${a.art}</g><text x="${a.x}" y="${a.y + ({ bird: 37, fish: 31, eel: 22, shrimp: 22 }[a.k] || 28)}" font-size="${a.n.length > 14 ? 8.5 : 10}" font-weight="600" text-anchor="middle" fill="${a.y > 168 ? "#fff" : "#3a2a1c"}">${a.n}</text>`).join("")}`);
+      ${A.map((a, i) => `<g class="pet" data-i="${i}">${a.art}</g>`).join("")}`);
     const g = [...card.art.querySelectorAll(".pet")], bub = $(".bub");
     A.forEach((a, i) => { a.g = g[i]; a.ph = rnd(0, 6.28); a.hop = 0; a.eb = [...g[i].querySelectorAll(".eb")]; a.eh = g[i].querySelector(".eh"); a.an = g[i].querySelector(".an"); });
     card.say("Click an animal");
     return {
       poke(x, y) {
         const a = A.reduce((b, c) => Math.hypot(c.x - x, c.y - y) < Math.hypot(b.x - x, b.y - y) ? c : b);
-        a.hop = 1; card.say(a.n);
+        a.hop = 1; card.say("Hello!");
       },
       tick(t, dt) {
         const T = calm ? 0 : t;
@@ -292,9 +277,9 @@
             const d = "M" + pts.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L");
             a.eb.forEach(e => e.setAttribute("d", d)); const h = pts[15]; a.eh.setAttribute("transform", `translate(${h[0] + 4} ${h[1]})`);
           }
-          a.g.setAttribute("transform", `translate(${a.x + dx} ${a.y + dy}) rotate(${r}) translate(0 15) scale(1 ${sy}) translate(0 -15)`);
+          a.g.setAttribute("transform", `translate(${a.x + dx} ${a.y + dy}) rotate(${r}) scale(${S}) translate(0 15) scale(1 ${sy}) translate(0 -15)`);
         });
-        bubbles.forEach(b => { if (!calm) b.y -= dt * b.s; if (b.y < 172) { b.y = 298; b.x = rnd(10, 290); } });
+        bubbles.forEach(b => { if (!calm) b.y -= dt * b.s; if (b.y < 184) { b.y = 298; b.x = rnd(10, 290); } });
         bub.innerHTML = bubbles.map(b => `<circle cx="${(b.x + 2 * Math.sin(b.y / 9)).toFixed(1)}" cy="${b.y.toFixed(1)}" r="${b.r.toFixed(1)}"/>`).join("");
       }
     };
@@ -308,20 +293,20 @@
     const shoulders = `M-92 150Q-88 82-40 66Q-22 60-14 62M14 62Q22 60 40 66Q88 82 92 150`;
     // EDIT: who, and the idea each one stands for
     const B = [
-      { n: "Elon Musk", idea: "Reason from first principles", w: 34, x: 103, f: face(34, -46, 46, 21), mouth: true,
+      { n: "Elon Musk", idea: "Reason from first principles", w: 34, f: face(34, -46, 46, 21), mouth: true,
         hair: `<path d="M-34-12Q-38-50-2-52Q34-52 36-12Q30-36 4-40Q-22-40-34-12Z"/>`,
         wear: `<path d="M-40 66L-16 112L-9 74M40 66L16 112L9 74M-14 62L0 82L14 62"/>` },
-      { n: "Peter Thiel", idea: "Go from zero to one", w: 30, x: 309, f: face(30, -46, 46, 14), mouth: true,
+      { n: "Peter Thiel", idea: "Go from zero to one", w: 30, f: face(30, -46, 46, 14), mouth: true,
         hair: `<path d="M-30-14Q-34-44-6-48Q26-50 31-16Q26-34 8-38L-6-36Q-22-34-30-14Z"/><path d="M-12-47Q-8-41-10-36" fill="none"/>`,
         wear: `<path d="M-38 66L-14 110L-8 72M38 66L14 110L8 72M-14 62L-4 80M14 62L4 80"/>` },
-      { n: "Fyodor Dostoevsky", idea: "A new step is what people fear most", w: 31, x: 515, f: face(31, -52, 40, 16), mouth: false,
+      { n: "Fyodor Dostoevsky", idea: "A new step is what people fear most", w: 31, f: face(31, -52, 40, 16), mouth: false,
         hair: `<path d="M-31-4Q-37-30-22-40M31-4Q37-30 22-40M-14-36q14-5 28 0M-10-42q10-3 20 0" fill="none"/>`,
         wear: `<path d="M-30 4Q-32 40-12 74Q0 86 12 74Q32 40 30 4Q24 30 0 30Q-24 30-30 4Z"/><path d="M-14 20Q0 12 14 20Q6 26 0 22Q-6 26-14 20Z"/><path d="M-40 66L-20 104M40 66L20 104" fill="none"/>` }
     ];
-    const bust = (b, i) => `<g class="bu" transform="translate(${b.x} 100)">
+    const bust = (b, i) => `<g class="bu">
       <clipPath id="ipF${i}"><path d="${b.f}"/></clipPath>
       <g filter="url(#ipGlow)" fill="none" stroke="${C}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="${shoulders}"/><path d="M-13 40L-14 62M13 40L14 62"/>
+        <path d="M-92 150Q-88 82-40 66L-14 40H14L40 66Q88 82 92 150Z" fill="#07101f" stroke="none"/><path d="${shoulders}"/><path d="M-13 40L-14 62M13 40L14 62"/>
         <ellipse cx="${-b.w}" cy="-2" rx="5" ry="10"/><ellipse cx="${b.w}" cy="-2" rx="5" ry="10"/>
         <path d="${b.f}" fill="#07101f"/>
         <g clip-path="url(#ipF${i})" stroke-width="1" opacity=".22">${Array.from({ length: 13 }, (_, k) => `<path d="M-40 ${-50 + k * 8}H40"/>`).join("")}<ellipse rx="12" ry="60"/><ellipse rx="24" ry="60"/></g>
@@ -330,25 +315,27 @@
         ${b.mouth ? `<path class="mo" d="M-10 25H10"/>` : `<path class="mo" d="M-6 25H6" opacity="0"/>`}
         <g class="ey" fill="${C}" stroke="none"><circle cx="-12" cy="-7" r="3"/><circle cx="12" cy="-7" r="3"/></g>
         <rect x="-66" y="150" width="132" height="8" rx="1"/><path d="M-66 154H-84V140M66 154H84V140" stroke-width="1" opacity=".5"/>
-      </g>
-      <text y="174" font-size="13" font-weight="600" text-anchor="middle" fill="#d9fbff">${b.n}</text>
-      <text class="id" y="190" font-size="10" text-anchor="middle" fill="${C}">${b.idea}</text></g>`;
+      </g></g>`;
     const $ = svg(card, `<defs><filter id="ipGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <linearGradient id="ipScan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C}" stop-opacity="0"/><stop offset=".5" stop-color="${C}" stop-opacity=".16"/><stop offset="1" stop-color="${C}" stop-opacity="0"/></linearGradient></defs>
-      <g stroke="#123049" stroke-width="1">${Array.from({ length: 21 }, (_, k) => `<path d="M${k * 31} 0V300"/>`).join("")}${Array.from({ length: 10 }, (_, k) => `<path d="M0 ${k * 31}H618"/>`).join("")}</g>
-      ${B.map(bust).join("")}<rect class="scan" width="618" height="30" fill="url(#ipScan)"/>`, 618);
-    const g = [...card.art.querySelectorAll(".bu")], scan = $(".scan");
+      <g stroke="#123049" stroke-width="1">${Array.from({ length: 10 }, (_, k) => `<path d="M${k * 31} 0V300"/>`).join("")}${Array.from({ length: 10 }, (_, k) => `<path d="M0 ${k * 31}H300"/>`).join("")}</g>
+      <g class="all">${B.map(bust).join("")}</g><rect class="scan" width="300" height="30" fill="url(#ipScan)"/>
+      <text class="nm" x="150" y="260" font-size="16" font-weight="600" text-anchor="middle" fill="#d9fbff"></text><text class="id" x="150" y="280" font-size="12.5" text-anchor="middle" fill="${C}"></text>`);
+    const g = [...card.art.querySelectorAll(".bu")], scan = $(".scan"), all = $(".all"), nm = $(".nm"), id = $(".id");
+    const SPOT = [[150, 106, .82, 1], [246, 124, .6, .4], [54, 124, .6, .4]];   // front, right, left: x, y, size, opacity
+    const at = B.map((_, i) => [...SPOT[i]]);
     let on = 0, picked = 0, next = 4000;
-    const pick = i => { on = i; card.say(`${B[i].n}: ${B[i].idea}`); };
+    const pick = i => { on = i; all.appendChild(g[i]); nm.textContent = B[i].n; id.textContent = B[i].idea; card.say(`${B[i].n}: ${B[i].idea}`); };
     pick(0);
     return {
-      poke(x) { pick(B.reduce((b, c, i) => Math.abs(c.x - x) < Math.abs(B[b].x - x) ? i : b, 0)); picked = performance.now(); },
-      tick(t) {
+      poke(x) { pick((on + (x < 90 ? 2 : 1)) % 3); picked = performance.now(); },
+      tick(t, dt) {
         if (!calm && t > next && t - picked > 8000) { pick((on + 1) % 3); next = t + 4000; }
         scan.setAttribute("y", calm ? -40 : 20 + (t / 12) % 280);
         g.forEach((el, i) => {
           const a = i === on;
-          el.setAttribute("opacity", a ? 1 : .45);
+          const to = SPOT[(i - on + 3) % 3], p = at[i]; to.forEach((v, k) => p[k] += (v - p[k]) * (calm ? 1 : 1 - Math.exp(-dt / 130)));
+          el.setAttribute("transform", `translate(${p[0]} ${p[1]}) scale(${p[2]})`); el.setAttribute("opacity", p[3]);
           const blink = (t + i * 1300) % 3700 < 140;
           el.querySelector(".ey").setAttribute("transform", blink ? "translate(0 -7) scale(1 .2) translate(0 7)" : "");
           const mo = el.querySelector(".mo");
@@ -368,12 +355,11 @@
     card.tabIndex = 0; card.setAttribute("role", "button"); card.setAttribute("aria-label", card.querySelector("header").innerText.replace(/\s+/g, " "));
     if (card.dataset.w === "sail" || card.dataset.w === "bike" || card.dataset.w === "printer") say.setAttribute("aria-live", "off");
     const it = make(card) || {}; live.set(card, it);
-    const VW = card.classList.contains("hb-wide") ? 618 : 300;
-    const at = e => { const r = card.getBoundingClientRect(), s = Math.max(r.width / VW, r.height / 300); return [(e.clientX - r.left - r.width / 2) / s + VW / 2, (e.clientY - r.top - r.height / 2) / s + 150]; };
+    const at = e => { const r = card.getBoundingClientRect(), s = Math.max(r.width, r.height) / 300; return [(e.clientX - r.left - r.width / 2) / s + 150, (e.clientY - r.top - r.height / 2) / s + 150]; };
     card.addEventListener("click", e => it.poke && it.poke(...at(e)));
     card.addEventListener("pointermove", e => it.move && it.move(...at(e)));
     card.addEventListener("pointerleave", () => it.leave && it.leave());
-    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); it.poke && it.poke(VW * .6, 150, true); } });
+    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); it.poke && it.poke(180, 150, true); } });
     io.observe(card);
   });
   let last = performance.now();
