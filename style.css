@@ -183,7 +183,10 @@ a.item:hover img.thumb { transform: translateY(-3px); }
 .fake-cursor.clicked .fake-cursor-ring { animation: fake-click .5s ease-out forwards; }
 @keyframes fake-click { from { opacity: .9; transform: scale(.3); } to { opacity: 0; transform: scale(1.6); } }
 
-/* ---------- poster grid (Films and Books) ---------- */
+/* ---------- poster grids on Revel (films and books) ---------- */
+.revel h1 { font-size: 22px; font-weight: 600; line-height: 1.2; margin-bottom: 40px; }
+.revel section + section { margin-top: 72px; }
+.revel h2 { font-size: 13px; font-weight: 500; color: var(--gold); padding-bottom: 10px; margin-bottom: 30px; border-bottom: 1px solid var(--line); }
 .wrap.wide { grid-template-columns: 140px minmax(0, 1fr); max-width: 1500px; padding-right: 48px; }
 .posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 40px 26px; }
 .poster { display: flex; flex-direction: column; align-items: center; text-align: center; }

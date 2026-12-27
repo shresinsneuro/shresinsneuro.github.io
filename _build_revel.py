@@ -1,10 +1,11 @@
 """
-Builds films.html and every page in films/ from the list below.
+Builds revel.html (films and books on one page) and every page in films/ and books/ from the lists below.
 
-To reorder: move a film's block up or down. The page shows them in this order.
+To reorder: move a block up or down. The page shows them in this order.
 To add your opinion: fill in "take".
-To add a film: copy a block, put its poster in images/films/<slug>.jpg.
-Then run:   python3 _build_films.py
+To add one: copy a block, put its picture in images/films/<slug>.jpg or images/books/<slug>.jpg.
+To remove one: delete its block, its page in films/ or books/, and its picture.
+Then run:   python3 _build_revel.py
 (GitHub Pages skips files starting with "_", so this script is never published.)
 """
 import html, os
@@ -50,17 +51,9 @@ FILMS = [
          cast="Uttam Kumar, Sharmila Tagore",
          plot="A matinee idol on an overnight train to Delhi opens up to a young journalist about his mistakes, fears and regrets.",
          take=""),
-    dict(slug="black-friday", title="Black Friday", by="Anurag Kashyap", year="2004",
-         cast="Kay Kay Menon, Pavan Malhotra, Aditya Srivastava",
-         plot="A step-by-step retelling of the 1993 Bombay bombings and the police hunt that followed, based on S. Hussain Zaidi's book.",
-         take=""),
     dict(slug="taxi-driver", title="Taxi Driver", by="Martin Scorsese", year="1976",
          cast="Robert De Niro, Jodie Foster, Cybill Shepherd",
          plot="A lonely veteran driving a night cab through New York slowly slides toward violence.",
-         take=""),
-    dict(slug="sardar-udham", title="Sardar Udham", by="Shoojit Sircar", year="2021",
-         cast="Vicky Kaushal, Banita Sandhu, Amol Parashar",
-         plot="Udham Singh spends two decades planning revenge for the 1919 Jallianwala Bagh massacre.",
          take=""),
     dict(slug="gulaal", title="Gulaal", by="Anurag Kashyap", year="2009",
          cast="Raj Singh Chaudhary, Kay Kay Menon, Abhimanyu Singh",
@@ -78,17 +71,9 @@ FILMS = [
          cast="Varun Dhawan, Nawazuddin Siddiqui, Huma Qureshi",
          plot="After his wife and son are killed during a bank robbery, a man spends fifteen years waiting for revenge.",
          take=""),
-    dict(slug="ab-tak-chhappan", title="Ab Tak Chhappan", by="Shimit Amin", year="2004",
-         cast="Nana Patekar, Revathi, Mohan Agashe",
-         plot="A Mumbai encounter specialist with 56 kills to his name finds the system he served turning against him.",
-         take=""),
     dict(slug="laal-rang", title="Laal Rang", by="Syed Ahmad Afzal", year="2016",
          cast="Randeep Hooda, Akshay Oberoi, Piaa Bajpai",
          plot="Two friends in Haryana get pulled into the illegal trade of blood stolen from blood banks.",
-         take=""),
-    dict(slug="the-gangster-the-cop-the-devil", title="The Gangster, the Cop, the Devil", by="Lee Won-tae", year="2019",
-         cast="Ma Dong-seok, Kim Moo-yul, Kim Sung-kyu",
-         plot="A crime boss survives an attack by a serial killer and teams up with a detective to hunt the killer down.",
          take=""),
     dict(slug="dev-d", title="Dev.D", by="Anurag Kashyap", year="2009",
          cast="Abhay Deol, Mahie Gill, Kalki Koechlin",
@@ -97,10 +82,6 @@ FILMS = [
     dict(slug="that-girl-in-yellow-boots", title="That Girl in Yellow Boots", by="Anurag Kashyap", year="2011",
          cast="Kalki Koechlin, Naseeruddin Shah, Prashant Prakash",
          plot="A young British woman comes to Mumbai to find the father she never knew, and survives the city while she searches.",
-         take=""),
-    dict(slug="the-roundup", title="The Roundup", by="Lee Sang-yong", year="2022",
-         cast="Ma Dong-seok, Son Suk-ku, Choi Gwi-hwa",
-         plot="Detective Ma Seok-do flies to Vietnam to bring back a suspect and ends up chasing a killer who preys on Korean tourists.",
          take=""),
     dict(slug="no-smoking", title="No Smoking", by="Anurag Kashyap", year="2007",
          cast="John Abraham, Ayesha Takia, Paresh Rawal",
@@ -114,10 +95,6 @@ FILMS = [
          cast="Raaj Kumar, Nana Patekar, Varsha Usgaonkar",
          plot="An army brigadier and a hot-headed police inspector join forces to stop a terrorist plot.",
          take=""),
-    dict(slug="obsession", title="Obsession", by="Curry Barker", year="2026",
-         cast="Michael Johnston, Inde Navarrette, Cooper Tomlinson",
-         plot="A hopeless romantic wishes for his longtime crush to fall in love with him, and the wish comes true in the worst possible way.",
-         take=""),
     dict(slug="salaam-bombay", title="Salaam Bombay!", by="Mira Nair", year="1988",
          cast="Shafiq Syed, Hansa Vithal, Nana Patekar",
          plot="A boy abandoned by a travelling circus ends up on the streets of Bombay, trying to earn enough to go home.",
@@ -128,11 +105,32 @@ FILMS = [
          take=""),
 ]
 
+BOOKS = [
+    dict(slug="the-brothers-karamazov", title="The Brothers Karamazov", by="Fyodor Dostoevsky", year="1880",
+         about="Three brothers and their dissolute father are pulled toward a murder, and into Dostoevsky's deepest arguments about faith, doubt and freedom.",
+         take=""),
+    dict(slug="crime-and-punishment", title="Crime and Punishment", by="Fyodor Dostoevsky", year="1866",
+         about="A poor former student in St Petersburg kills a pawnbroker to test a theory about extraordinary men, then has to live with what he has done.",
+         take=""),
+    dict(slug="demons", title="Demons", by="Fyodor Dostoevsky", year="1872",
+         about="A circle of young radicals in a provincial Russian town plots revolution, and their nihilism ends in murder. Also published as The Possessed and Devils.",
+         take=""),
+    dict(slug="white-nights", title="White Nights", by="Fyodor Dostoevsky", year="1848",
+         about="A lonely dreamer meets a young woman on the streets of St Petersburg, and over four summer nights he falls in love.",
+         take=""),
+    dict(slug="sapiens", title="Sapiens", by="Yuval Noah Harari", year="2011",
+         about="A history of humankind, from foraging bands to empires and capitalism, built around the shared stories that let strangers cooperate.",
+         take=""),
+    dict(slug="1984", title="1984", by="George Orwell", year="1949",
+         about="In a state that watches everyone and rewrites the past, a minor official named Winston Smith starts to think for himself, and falls in love.",
+         take=""),
+]
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 e = html.escape
 
 
-def head(title, css, wide=False):
+def head(title, up, wide=False):
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -142,18 +140,17 @@ def head(title, css, wide=False):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{css}">
+<link rel="stylesheet" href="{up}style.css">
 </head>
 <body>
 <div class="wrap{' wide' if wide else ''}">
   <aside class="side"><nav>
-    <a href="{css[:-9]}index.html">About</a>
-    <a href="{css[:-9]}experience.html">Work</a>
-    <a href="{css[:-9]}books.html">Books</a>
-    <a href="{css[:-9]}films.html" class="on">Films</a>
-    <a href="{css[:-9]}blog.html">Blog</a>
-    <a href="{css[:-9]}hobbies.html">Hobbies</a>
-    <a href="{css[:-9]}brain.html">My brain</a>
+    <a href="{up}index.html">About</a>
+    <a href="{up}experience.html">Work</a>
+    <a href="{up}revel.html" class="on">Revel</a>
+    <a href="{up}blog.html">Blog</a>
+    <a href="{up}hobbies.html">Hobbies</a>
+    <a href="{up}brain.html">My brain</a>
   </nav></aside>
 """
 
@@ -161,51 +158,46 @@ def head(title, css, wide=False):
 TAIL = "</div>\n</body>\n</html>\n"
 
 
-def poster(f, prefix, cls):
-    if f.get("poster", True) is None:  # no image: a plain title card instead
-        return f'<div class="{cls} card-poster" style="--c:{f.get("color", "#1d1d1f")}">{e(f["title"])}</div>'
-    return f'<img class="{cls}" src="{prefix}images/films/{f["slug"]}.jpg" alt="{e(f["title"])} poster">'
+def picture(x, folder, prefix, cls):
+    kind = "poster" if folder == "films" else "cover"
+    return f'<img class="{cls}" src="{prefix}images/{folder}/{x["slug"]}.jpg" alt="{e(x["title"])} {kind}">'
 
 
-def meta(f):
-    return " · ".join(x for x in (f["by"], f["year"]) if x)
+def section(name, folder, entries):
+    """One titled grid on revel.html, in the order of the list."""
+    items = "\n".join(f"""      <a class="poster" href="{folder}/{x['slug']}.html">
+        {picture(x, folder, "", "poster-img")}
+        <b>{e(x['title'])}</b>
+      </a>""" for x in entries)
+    return f"""    <section>
+      <h2>{name}</h2>
+      <div class="posters">
+{items}
+      </div>
+    </section>
+"""
 
 
-def build():
-    # poster grid, in the order of the list above (no rank numbers shown)
-    items = []
-    for f in FILMS:
-        items.append(f"""    <a class="poster" href="films/{f['slug']}.html">
-      {poster(f, "", "poster-img")}
-      <b>{e(f['title'])}</b>
-    </a>""")
-    with open(os.path.join(ROOT, "films.html"), "w") as out:
-        out.write(head("Films", "style.css", wide=True) + """
-  <!-- This page is generated by _build_films.py. Edit the list there, then run it. -->
-  <main class="posters">
-""" + "\n".join(items) + "\n  </main>\n" + TAIL)
-
-    os.makedirs(os.path.join(ROOT, "films"), exist_ok=True)
-    n = len(FILMS)
-    for i, f in enumerate(FILMS):
-        prev_, next_ = FILMS[i - 1], FILMS[(i + 1) % n]
-        take = e(f["take"]) if f["take"] else '<span class="quiet">Coming soon.</span>'
-        cast = f'<p class="quiet">{e(f["cast"])}</p>' if f["cast"] else ""
-        plot = f"<p>{e(f['plot'])}</p>" if f["plot"] else ""
-        with open(os.path.join(ROOT, "films", f["slug"] + ".html"), "w") as out:
-            out.write(head(f["title"], "../style.css") + f"""
+def pages(folder, entries):
+    """One page per film or book."""
+    os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
+    for i, x in enumerate(entries):
+        prev_, next_ = entries[i - 1], entries[(i + 1) % len(entries)]
+        take = e(x["take"]) if x["take"] else '<span class="quiet">Coming soon.</span>'
+        cast = f'\n        <p class="quiet">{e(x["cast"])}</p>' if x.get("cast") else ""
+        with open(os.path.join(ROOT, folder, x["slug"] + ".html"), "w") as out:
+            out.write(head(x["title"], "../") + f"""
   <main class="film">
-    <a class="back" href="../films.html">← Films</a>
+    <a class="back" href="../revel.html">← Revel</a>
     <div class="film-top">
-      {poster(f, "../", "big")}
+      {picture(x, folder, "../", "big")}
       <div>
-        <h1>{e(f['title'])}</h1>
-        <p class="quiet">{e(meta(f))}</p>
-        {cast}
+        <h1>{e(x['title'])}</h1>
+        <p class="quiet">{e(x['by'])} · {x['year']}</p>{cast}
       </div>
     </div>
 
-    {plot}
+    <p>{e(x.get('plot') or x['about'])}</p>
 
     <h2>My take</h2>
     <p>{take}</p>
@@ -216,7 +208,18 @@ def build():
     </nav>
   </main>
 """ + TAIL)
-    print(f"built films.html and {n} film pages")
+
+
+def build():
+    with open(os.path.join(ROOT, "revel.html"), "w") as out:
+        out.write(head("Revel", "", wide=True) + """
+  <!-- This page is generated by _build_revel.py. Edit the lists there, then run it. -->
+  <main class="revel">
+    <h1>Revel</h1>
+""" + section("Films", "films", FILMS) + section("Books", "books", BOOKS) + "  </main>\n" + TAIL)
+    pages("films", FILMS)
+    pages("books", BOOKS)
+    print(f"built revel.html, {len(FILMS)} film pages and {len(BOOKS)} book pages")
 
 
 if __name__ == "__main__":
