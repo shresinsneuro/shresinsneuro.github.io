@@ -208,7 +208,7 @@
     };
   };
 
-  /* ---------- engineering: print a brain, layer by layer ---------- */
+  /* ---------- building: print a brain, layer by layer ---------- */
   W.printer = card => {
     bg(card, "#1c1c20", "#f3f3f5");
     const brain = "M96 218Q70 214 76 190Q60 176 76 158Q72 134 98 130Q106 110 132 116Q150 102 170 116Q196 112 204 132Q228 138 224 160Q240 178 222 194Q224 216 198 218Z";
@@ -332,61 +332,82 @@
     };
   };
 
-  /* ---------- philosophy: three glowing busts; click one to hear the idea ---------- */
+  /* ---------- philosophy: three portraits; click to bring the next one forward ---------- */
   W.ideas = card => {
-    bg(card, "#07101f", "#d9fbff");
-    const C = "#5ef2ff";
-    const face = (w, top, chin, jaw) => `M0 ${top}C${w * .7} ${top} ${w} ${top * .6} ${w} -4C${w} ${chin * .45} ${jaw} ${chin} 0 ${chin}C${-jaw} ${chin} ${-w} ${chin * .45} ${-w} -4C${-w} ${top * .6} ${-w * .7} ${top} 0 ${top}Z`;
-    const shoulders = `M-92 150Q-88 82-40 66Q-22 60-14 62M14 62Q22 60 40 66Q88 82 92 150`;
-    // EDIT: who, and the idea each one stands for
+    bg(card, "#1b2a4a", "#eaf1ff");
+    const face = (w, top, chin, jaw) => `M0 ${top}C${w * .72} ${top} ${w} ${top * .62} ${w} -4C${w} ${chin * .5} ${jaw} ${chin} 0 ${chin}C${-jaw} ${chin} ${-w} ${chin * .5} ${-w} -4C${-w} ${top * .62} ${-w * .72} ${top} 0 ${top}Z`;
+    // n hairs fanned between two curves [x0, y0, bend x, bend y, x1, y1]
+    const hairs = (n, a, b, c, w = 1, o = .5) => `<g fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}">${Array.from({ length: n }, (_, i) => { const p = a.map((v, k) => (v + (b[k] - v) * i / (n - 1) + Math.sin(i * 7 + k * 3) * .8).toFixed(1)); return `<path d="M${p[0]} ${p[1]}Q${p[2]} ${p[3]} ${p[4]} ${p[5]}"/>`; }).join("")}</g>`;
+    // EDIT: who, and the idea each one stands for (read out by screen readers, not shown)
     const B = [
-      { n: "Elon Musk", idea: "Reason from first principles", w: 34, f: face(34, -46, 46, 21), mouth: true,
-        hair: `<path d="M-34-12Q-38-50-2-52Q34-52 36-12Q30-36 4-40Q-22-40-34-12Z"/>`,
-        wear: `<path d="M-40 66L-16 112L-9 74M40 66L16 112L9 74M-14 62L0 82L14 62"/>` },
-      { n: "Peter Thiel", idea: "Go from zero to one", w: 30, f: face(30, -46, 46, 14), mouth: true,
-        hair: `<path d="M-30-14Q-34-44-6-48Q26-50 31-16Q26-34 8-38L-6-36Q-22-34-30-14Z"/><path d="M-12-47Q-8-41-10-36" fill="none"/>`,
-        wear: `<path d="M-38 66L-14 110L-8 72M38 66L14 110L8 72M-14 62L-4 80M14 62L4 80"/>` },
-      { n: "Fyodor Dostoevsky", idea: "A new step is what people fear most", w: 31, f: face(31, -52, 40, 16), mouth: false,
-        hair: `<path d="M-31-4Q-37-30-22-40M31-4Q37-30 22-40M-14-36q14-5 28 0M-10-42q10-3 20 0" fill="none"/>`,
-        wear: `<path d="M-30 4Q-32 40-12 74Q0 86 12 74Q32 40 30 4Q24 30 0 30Q-24 30-30 4Z"/><path d="M-14 20Q0 12 14 20Q6 26 0 22Q-6 26-14 20Z"/><path d="M-40 66L-20 104M40 66L20 104" fill="none"/>` }
+      { n: "Elon Musk", idea: "Reason from first principles", w: 45, top: -62, chin: 66, jaw: 43, coat: "#17181c", stubble: .3, skin: ["#fbdcc4", "#eebb9a", "#c98a68"], iris: "#5f7f86", ey: .78, lip: "#c07a6c",
+        brow: "M-31-17Q-22-24-9-18Q-21-20-31-17Z", browC: "#4a3220",
+        mouth: `<path d="M-15 34Q-7 31 0 32.500Q8 31 17 32Q8 41 0 40Q-9 40-15 34Z" fill="#c98474"/><path d="M-17 33.500Q-4 37 8 35.500Q15 34.500 19 30.500" fill="none" stroke="#8a4a40" stroke-width="1.600" stroke-linecap="round"/>`,
+        back: `<path d="M-47 2Q-56-40-34-60Q0-80 36-60Q56-38 47 2Z" fill="#3b281b"/>`,
+        hair: `<path d="M-47-4Q-54-40-40-62Q-20-90 14-86Q46-80 50-44Q51-22 46-2Q44-18 41-28Q39-42 30-50Q14-55-4-54Q-20-56-30-47Q-39-38-41-26Q-44-14-47-4Z" fill="url(#ipH0)"/>${hairs(24, [-44, -20, -44, -66, 4, -84], [44, -26, 46, -66, 34, -76], "#a5784f", 1.1, .55)}${hairs(14, [-40, -32, -34, -66, 6, -80], [36, -46, 44, -62, 38, -72], "#2a1a10", 1, .45)}`,
+        wear: `<path d="M-92 150Q-90 98-44 86L-20 78Q0 98 20 78L44 86Q90 98 92 150Z" fill="#17181c"/><path d="M-23 78Q0 104 23 78" fill="none" stroke="#34363d" stroke-width="4"/><path d="M-60 150Q-62 120-52 104M60 150Q62 120 52 104" fill="none" stroke="#2b2d34" stroke-width="2"/>` },
+      { n: "Peter Thiel", idea: "Go from zero to one", w: 41, top: -66, chin: 68, jaw: 35, coat: "#27365a", stubble: .16, skin: ["#fddfca", "#efb896", "#c4825f"], iris: "#4d86b8", ey: .76, lip: "#bd7565",
+        brow: "M-30-16Q-20-22-8-15Q-20-18-30-16Z", browC: "#6b4529",
+        mouth: `<path d="M-15 36Q-6 33.500 0 35Q6 33.500 15 36Q7 42 0 42Q-7 42-15 36Z" fill="#c67f6e"/><path d="M-17 36Q0 39.500 17 36" fill="none" stroke="#85463b" stroke-width="1.600" stroke-linecap="round"/>`,
+        back: `<path d="M-43 0Q-50-40-32-58Q0-74 32-58Q50-40 43 0Z" fill="#4c3120"/>`,
+        hair: `<path d="M-43-6Q-49-42-36-63Q-18-82 8-80Q36-76 44-48Q47-24 42-6Q41-22 38-32Q36-48 27-58Q16-55 5-60Q-8-62-17-57Q-30-55-35-40Q-40-24-43-6Z" fill="url(#ipH1)"/>${hairs(22, [-42, -16, -42, -64, 0, -79], [42, -20, 44, -62, 26, -73], "#c08a58", 1, .55)}${hairs(12, [-36, -36, -30, -66, 0, -76], [30, -54, 38, -62, 32, -68], "#3a2314", 1, .4)}`,
+        wear: `<path d="M-92 150Q-88 98-42 86L-24 80L0 140L24 80L42 86Q88 98 92 150Z" fill="#27365a"/><path d="M-24 80L0 150L24 80Z" fill="#f5f8fc"/><path d="M-20 76Q0 100 20 76L0 112Z" fill="#dfa583"/><path d="M-20 75L-31 88L-9 116L0 104ZM20 75L31 88L9 116L0 104Z" fill="#fff" stroke="#cfd8e6" stroke-width="1"/><path d="M-33 86L-48 108L-34 114L-6 150M33 86L48 108L34 114L6 150" fill="none" stroke="#16213c" stroke-width="2.500"/>` },
+      { n: "Fyodor Dostoevsky", idea: "A new step is what people fear most", w: 41, top: -68, chin: 56, jaw: 28, coat: "#33291f", stubble: 0, skin: ["#f3d6bd", "#dfae8c", "#a9724f"], iris: "#6a5a42", ey: .8, lip: "#a8695a",
+        brow: "M-31-15Q-20-24-7-13Q-19-18-31-15Z", browC: "#4b3524",
+        mouth: `<path d="M-9 35Q0 33 9 35Q5 41 0 41Q-5 41-9 35Z" fill="#a8695a"/><path d="M-10 35Q0 37 10 35" fill="none" stroke="#6b3a30" stroke-width="1.400"/>`,
+        back: `<path d="M-42 20Q-56-10-46-44Q-30-72 0-72Q30-72 46-44Q56-10 42 20Z" fill="#46301f"/>`,
+        lines: `<path d="M-19-40Q0-45 19-40M-16-32Q0-36 16-32M-3-22L-2-14M3-22L2-14"/>`,
+        hair: `<path d="M-41 14Q-54-12-48-40Q-40-66-12-73Q12-78 32-64Q50-46 49-20Q48 2 41 14Q42-8 39-24Q36-46 22-56Q4-64-14-58Q-32-50-37-28Q-41-10-41 14Z" fill="url(#ipH2)"/>${hairs(12, [-43, 8, -54, -30, -24, -62], [-30, -42, -24, -62, 14, -70], "#a07850", 1, .5)}${hairs(9, [43, 8, 53, -26, 32, -58], [28, -48, 26, -60, 4, -69], "#a07850", 1, .5)}`,
+        beard: `<path d="M-41 4Q-40 26-37 46Q-32 82-14 100Q-6 108 0 104Q8 110 16 98Q33 80 37 46Q40 26 41 4Q35 24 24 29Q12 23 0 26Q-12 23-24 29Q-35 24-41 4Z M-10 35Q0 32 10 35Q6 43 0 43Q-6 43-10 35Z" fill-rule="evenodd" fill="url(#ipH2)"/>${hairs(26, [-37, 26, -36, 62, -14, 94], [37, 26, 36, 62, 14, 94], "#a98058", 1, .55)}${hairs(13, [-26, 44, -20, 74, -8, 102], [26, 44, 20, 74, 10, 102], "#33200f", 1, .4)}<path d="M0 25Q-14 21-27 36Q-14 37-1 31ZM0 25Q14 21 27 36Q14 37 1 31Z" fill="#6b4a30"/>${hairs(8, [-3, 26, -12, 25, -24, 35], [-2, 31, -10, 32, -18, 36], "#b08a62", .9, .6)}${hairs(8, [3, 26, 12, 25, 24, 35], [2, 31, 10, 32, 18, 36], "#b08a62", .9, .6)}`,
+        wear: `<path d="M-92 150Q-88 98-42 86L-18 78H18L42 86Q88 98 92 150Z" fill="#33291f"/><path d="M-20 78L0 130L20 78Z" fill="#efe9dc"/><path d="M-22 78L-46 98L-18 150H-4ZM22 78L46 98L18 150H4Z" fill="#453829" stroke="#221a12" stroke-width="1.500"/>` }
     ];
-    const bust = (b, i) => `<g class="bu">
-      <clipPath id="ipF${i}"><path d="${b.f}"/></clipPath>
-      <g filter="url(#ipGlow)" fill="none" stroke="${C}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M-92 150Q-88 82-40 66L-14 40H14L40 66Q88 82 92 150Z" fill="#07101f" stroke="none"/><path d="${shoulders}"/><path d="M-13 40L-14 62M13 40L14 62"/>
-        <ellipse cx="${-b.w}" cy="-2" rx="5" ry="10"/><ellipse cx="${b.w}" cy="-2" rx="5" ry="10"/>
-        <path d="${b.f}" fill="#07101f"/>
-        <g clip-path="url(#ipF${i})" stroke-width="1" opacity=".22">${Array.from({ length: 13 }, (_, k) => `<path d="M-40 ${-50 + k * 8}H40"/>`).join("")}<ellipse rx="12" ry="60"/><ellipse rx="24" ry="60"/></g>
-        <g fill="${C}" fill-opacity=".12">${b.hair}${b.wear}</g>
-        <path d="M-21-17q8-4 15 0M21-17q-8-4-15 0M0-4L-5 12H4"/>
-        ${b.mouth ? `<path class="mo" d="M-10 25H10"/>` : `<path class="mo" d="M-6 25H6" opacity="0"/>`}
-        <g class="ey" fill="${C}" stroke="none"><circle cx="-12" cy="-7" r="3"/><circle cx="12" cy="-7" r="3"/></g>
-        <rect x="-66" y="150" width="132" height="8" rx="1"/><path d="M-66 154H-84V140M66 154H84V140" stroke-width="1" opacity=".5"/>
-      </g></g>`;
-    const $ = svg(card, `<defs><filter id="ipGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <linearGradient id="ipScan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C}" stop-opacity="0"/><stop offset=".5" stop-color="${C}" stop-opacity=".16"/><stop offset="1" stop-color="${C}" stop-opacity="0"/></linearGradient></defs>
-      <g stroke="#123049" stroke-width="1">${Array.from({ length: 10 }, (_, k) => `<path d="M${k * 31} 0V300"/>`).join("")}${Array.from({ length: 10 }, (_, k) => `<path d="M0 ${k * 31}H300"/>`).join("")}</g>
-      <g class="all">${B.map(bust).join("")}</g><rect class="scan" width="300" height="30" fill="url(#ipScan)"/>
-      <text class="nm" x="150" y="260" font-size="16" font-weight="600" text-anchor="middle" fill="#d9fbff"></text><text class="id" x="150" y="280" font-size="12.5" text-anchor="middle" fill="${C}"></text>`);
-    const g = [...card.art.querySelectorAll(".bu")], scan = $(".scan"), all = $(".all"), nm = $(".nm"), id = $(".id");
-    const SPOT = [[150, 106, .82, 1], [246, 124, .6, .4], [54, 124, .6, .4]];   // front, right, left: x, y, size, opacity
+    const eye = (b, i, s) => `<g transform="translate(${s * 18} -4) scale(${s * b.ey} ${b.ey})">
+      <ellipse cy="-1" rx="14" ry="10" fill="${b.skin[2]}" opacity=".38" filter="url(#ipSoft)"/>
+      <clipPath id="ipE${i}${s + 1}"><path d="M-10 1Q-4-7 3-6Q9-4 11 2Q4 7-2 6Q-7 5-10 1Z"/></clipPath>
+      <g clip-path="url(#ipE${i}${s + 1})"><rect x="-12" y="-9" width="25" height="18" fill="#f8f6f3"/><circle r="5.800" fill="${b.iris}"/><circle r="5.800" fill="none" stroke="#1d2226" stroke-width="1" opacity=".6"/><circle r="2.700" fill="#0d0e11"/><circle cx="${s * -2}" cy="-2.300" r="1.500" fill="#fff"/><path d="M-12-9H13V-3Q2-8-12 2Z" fill="#3a2015" opacity=".28"/></g>
+      <path d="M-10 1Q-4-7 3-6Q9-4 11 2" fill="none" stroke="#3b2318" stroke-width="1.700" stroke-linecap="round"/><path d="M-9-4Q-2-11 11-4" fill="none" stroke="${b.skin[2]}" stroke-width="1.200" stroke-linecap="round"/><path d="M-8 8Q1 12 10 7" fill="none" stroke="${b.skin[2]}" stroke-width="1.100" opacity=".65" stroke-linecap="round"/>
+      <g class="lid" opacity="0"><path d="M-11 1Q-4-9 3-8Q10-6 12 2Q4 9-2 8Q-8 6-11 1Z" fill="${b.skin[1]}"/><path d="M-10 2Q0 8 11 3" fill="none" stroke="#3b2318" stroke-width="1.700" stroke-linecap="round"/></g></g>`;
+    const bust = (b, i) => { const f = face(b.w, b.top, b.chin, b.jaw), [hi, mid, lo] = b.skin; return `<g class="bu">
+      <clipPath id="ipF${i}"><path d="${f}"/></clipPath>
+      ${b.back}
+      <path d="M-21 36V80Q0 102 21 80V36Z" fill="${mid}"/><path d="M-21 48Q0 80 21 48V70Q0 88-21 70Z" fill="${lo}" opacity=".75"/>
+      ${b.wear}<rect x="-92" y="149" width="184" height="180" fill="${b.coat}"/>
+      ${[-1, 1].map(s => `<g transform="translate(${s * b.w} 2) scale(${s} 1)"><path d="M-3-13Q8-18 9-5Q9 8 1 15Q-3 15-4 10Z" fill="${mid}"/><path d="M0-8Q6-9 5-1Q3 3 2 8" fill="none" stroke="${lo}" stroke-width="1.800" stroke-linecap="round"/></g>`).join("")}
+      <path d="${f}" fill="url(#ipS${i})"/>
+      <g clip-path="url(#ipF${i})"><g filter="url(#ipSoft)">
+        <path d="M${-b.w - 4}-30Q${-b.w + 9} 10-18 ${b.chin + 6}H${-b.w - 8}ZM${b.w + 4}-30Q${b.w - 9} 10 18 ${b.chin + 6}H${b.w + 8}Z" fill="${lo}" opacity=".5"/>
+        <path d="M-50 12Q-34 26-20 26Q0 20 20 26Q34 26 50 12V80H-50Z" fill="#6b4a38" opacity="${b.stubble}"/>
+        <ellipse cx="-26" cy="17" rx="10" ry="7" fill="#e8806a" opacity=".3"/><ellipse cx="26" cy="17" rx="10" ry="7" fill="#e8806a" opacity=".3"/>
+        <ellipse cy="${b.top + 27}" rx="22" ry="9" fill="#fff" opacity=".28"/><path d="M-3-12L-9 18Q0 26 9 18L3-12Z" fill="${lo}" opacity=".32"/>
+        <ellipse cy="45" rx="12" ry="3" fill="${lo}" opacity=".6"/><ellipse cy="${b.chin - 8}" rx="9" ry="4" fill="#fff" opacity=".22"/></g></g>
+      <path d="M-1-10Q-2 4-1 13H2Q3 2 1-10Z" fill="#fff" opacity=".3"/><ellipse cx="0" cy="15" rx="5.500" ry="4.500" fill="${hi}" opacity=".75"/>
+      <path d="M-9 14Q-11 20-6 20Q0 24 6 20Q11 20 9 14" fill="none" stroke="${lo}" stroke-width="1.600" stroke-linecap="round"/><ellipse cx="-4.500" cy="19.500" rx="2.200" ry="1.200" fill="#6e3a28" opacity=".75"/><ellipse cx="4.500" cy="19.500" rx="2.200" ry="1.200" fill="#6e3a28" opacity=".75"/>
+      <path d="M-13 20Q-20 26-21 33M13 20Q20 26 21 33" fill="none" stroke="${lo}" stroke-width="1.300" opacity=".55" stroke-linecap="round"/>
+      ${b.lines ? `<g fill="none" stroke="${lo}" stroke-width="1.300" opacity=".6" stroke-linecap="round">${b.lines}</g>` : ""}
+      ${b.beard || ""}${b.mouth}${eye(b, i, -1)}${eye(b, i, 1)}
+      <g fill="${b.browC}" stroke="${b.browC}" stroke-width="1.800" stroke-linejoin="round"><path d="${b.brow}"/><path d="${b.brow}" transform="scale(-1 1)"/></g>
+      <clipPath id="ipC${i}"><path d="${b.hair.match(/d="([^"]+)"/)[1]}"/></clipPath><g clip-path="url(#ipC${i})">${b.hair}</g></g>`; };
+    const HAIR = [["#75502f", "#3a2517"], ["#9a6a40", "#573620"], ["#7d5a3b", "#432c1b"]];
+    const $ = svg(card, `<defs><filter id="ipSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
+      <radialGradient id="ipBg" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#5b7fc0"/><stop offset="1" stop-color="#1b2a4a"/></radialGradient>
+      ${B.map((b, i) => `<radialGradient id="ipS${i}" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="${b.skin[0]}"/><stop offset=".65" stop-color="${b.skin[1]}"/><stop offset="1" stop-color="${b.skin[2]}"/></radialGradient><linearGradient id="ipH${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${HAIR[i][0]}"/><stop offset="1" stop-color="${HAIR[i][1]}"/></linearGradient>`).join("")}</defs>
+      <rect width="300" height="300" fill="url(#ipBg)"/><g class="all">${B.map(bust).join("")}</g>`);
+    const g = [...card.art.querySelectorAll(".bu")], all = $(".all"), lids = g.map(el => el.querySelectorAll(".lid"));
+    const SPOT = [[150, 168, 1.12, 1], [244, 128, .72, 1], [56, 128, .72, 1]];   // front, right, left: x, y, size, opacity
     const at = B.map((_, i) => [...SPOT[i]]);
     let on = 0, picked = 0, next = 4000;
-    const pick = i => { on = i; all.appendChild(g[i]); nm.textContent = B[i].n; id.textContent = B[i].idea; card.say(`${B[i].n}: ${B[i].idea}`); };
+    const pick = i => { on = i; all.appendChild(g[i]); card.say(`${B[i].n}: ${B[i].idea}`); };
     pick(0);
     return {
       poke(x) { pick((on + (x < 90 ? 2 : 1)) % 3); picked = performance.now(); },
       tick(t, dt) {
         if (!calm && t > next && t - picked > 8000) { pick((on + 1) % 3); next = t + 4000; }
-        scan.setAttribute("y", calm ? -40 : 20 + (t / 12) % 280);
         g.forEach((el, i) => {
-          const a = i === on;
           const to = SPOT[(i - on + 3) % 3], p = at[i]; to.forEach((v, k) => p[k] += (v - p[k]) * (calm ? 1 : 1 - Math.exp(-dt / 130)));
-          el.setAttribute("transform", `translate(${p[0]} ${p[1]}) scale(${p[2]})`); el.setAttribute("opacity", p[3]);
-          const blink = (t + i * 1300) % 3700 < 140;
-          el.querySelector(".ey").setAttribute("transform", blink ? "translate(0 -7) scale(1 .2) translate(0 7)" : "");
-          const mo = el.querySelector(".mo");
-          if (B[i].mouth) mo.setAttribute("d", a && !calm ? `M-10 25Q0 ${25 + 5 * Math.abs(Math.sin(t / 90))} 10 25` : "M-10 25H10");
+          const sway = calm ? 0 : 1.5 * Math.sin(t / 900 + i * 2);
+          el.setAttribute("transform", `translate(${p[0]} ${p[1]}) scale(${p[2]}) rotate(${sway} 0 90)`); el.setAttribute("opacity", p[3]);
+          const shut = !calm && (t + i * 1300) % 3700 < 140 ? 1 : 0;
+          lids[i].forEach(l => l.setAttribute("opacity", shut));
         });
       }
     };

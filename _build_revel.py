@@ -110,7 +110,7 @@ HOBBIES = [  # (widget in hobbies.js, name shown on it)
     ("pets", "Pets"),
     ("sail", "Sailing"),
     ("archery", "Archery"),
-    ("printer", "Engineering"),
+    ("printer", "Building"),
     ("ideas", "Philosophy"),
     ("thrift", "Thrifting"),
     ("solder", "Electronics"),
@@ -140,6 +140,7 @@ def head(title, up, wide=False):
     <a href="{up}revel.html" class="on">Revel</a>
     <a href="{up}blog.html">Blog</a>
     <a href="{up}brain.html">My brain</a>
+    <a href="{up}stillpine.html">Stillpine</a>
   </nav></aside>
 """
 
