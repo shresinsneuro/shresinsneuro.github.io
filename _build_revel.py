@@ -101,6 +101,9 @@ BOOKS = [
     dict(slug="1984", title="1984", by="George Orwell", year="1949",
          about="In a state that watches everyone and rewrites the past, a minor official named Winston Smith starts to think for himself, and falls in love.",
          take=""),
+    dict(slug="the-stranger", title="The Stranger", by="Albert Camus", year="1942",
+         about="Meursault, a detached clerk in Algiers, kills a man on a sunlit beach, and is judged as much for not weeping at his mother's funeral as for the crime.",
+         take=""),
 ]
 
 HOBBIES = [  # (widget in hobbies.js, name shown on it)
