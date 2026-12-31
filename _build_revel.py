@@ -142,6 +142,7 @@ def head(title, up, wide=False):
     <a href="{up}experience.html">Work</a>
     <a href="{up}revel.html" class="on">Revel</a>
     <a href="{up}blog.html">Blog</a>
+    <a href="{up}photography.html">Photography</a>
     <a href="{up}brain.html">My brain</a>
     <a href="{up}stillpine.html">Stillpine</a>
   </nav></aside>
