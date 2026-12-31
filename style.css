@@ -299,7 +299,7 @@ main .hb-say { position: absolute; width: 1px; height: 1px; margin: 0; overflow:
   }
 @media (prefers-reduced-motion: reduce) { .hb { transition: none; animation: none; } }
 
-/* ---------- Photography: a ring of photos you drag to turn (photography.js) ---------- */
+/* ---------- Photography: a slowly turning ring of photos you can drag (photography.js) ---------- */
 .ring-page { background: #000; overflow: hidden; }
 .ring-page .wrap { position: relative; z-index: 2; pointer-events: none; }
 .ring-page .side a { pointer-events: auto; }
@@ -326,7 +326,18 @@ main .hb-say { position: absolute; width: 1px; height: 1px; margin: 0; overflow:
 .ring .back img { transform: scaleX(-1); }
 .ring a:hover img { filter: brightness(1.15); }
 .ring a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-.ring-page .viewer { background: rgba(0, 0, 0, .78); cursor: zoom-out; }
+.ring-page .viewer { background: rgba(0, 0, 0, .78); cursor: zoom-out; padding-left: 84px; padding-right: 84px; }
+.viewer-step {
+  position: absolute; top: 50%; width: 52px; height: 72px; margin-top: -36px; padding: 0; z-index: 1;
+  background: none; border: 0; color: #fff; cursor: pointer; opacity: .75; transition: opacity .2s, color .2s;
+}
+.viewer-step.prev { left: 16px; } .viewer-step.next { right: 16px; }
+.viewer-step svg { display: block; width: 36px; height: 36px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.viewer-step:hover { opacity: 1; color: var(--gold); }
+.viewer-step:focus-visible { opacity: 1; outline: 1px solid var(--gold); }
 @media (max-width: 640px) {
   .ring-stage { --u: min(100vw / 480, 100vh / 500); inset: 90px 0 0; }
+  .ring-page .viewer { padding: 56px 12px 96px; }        /* the arrows sit under the photo */
+  .viewer-step { top: auto; bottom: 16px; margin: 0; }
+  .viewer-step.prev { left: calc(50% - 76px); } .viewer-step.next { right: calc(50% - 76px); }
 }

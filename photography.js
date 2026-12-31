@@ -1,6 +1,8 @@
 // The ring of photos on Photography. The photos are the links inside #ring, each shown once.
-// Drag to turn the ring (or use the arrow keys); it stays where you leave it. Click a photo to open it.
+// The ring turns slowly until a photo is clicked, then stays still. Drag it (or use the arrow keys) to turn it yourself.
+// An opened photo has left and right arrows to move to the next one without closing it.
 (function () {
+  const SPEED = 5;       // degrees per second
   const REACH = 28;      // px: a click this close to a thin, edge-on card still counts
 
   const ring = document.getElementById("ring"), stage = ring.parentElement;
@@ -29,7 +31,7 @@
     } catch (e) { /* keep the original */ }
   });
 
-  /* ---------- turning (only when dragged) ---------- */
+  /* ---------- turning ---------- */
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let angle = step / 2 - 90, open = -1;                  // start with the first photo at the front, just right of the middle
 
@@ -40,6 +42,14 @@
   }
   function turn(by) { angle = (angle + by) % 360; place(); }
   place();
+
+  let spinning = !still.matches, last = 0;               // never by itself for people who prefer less motion
+  function frame(now) {
+    if (!spinning) return;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!from) turn(SPEED * dt);                         // wait while the ring is held
+    requestAnimationFrame(frame);
+  }
 
   /* ---------- dragging ---------- */
   let from = null, dragged = false;
@@ -66,13 +76,17 @@
   stage.addEventListener("pointercancel", drop);
   stage.addEventListener("dragstart", e => e.preventDefault());
 
+  requestAnimationFrame(frame);
+
   /* ---------- the opened photo ---------- */
   const viewer = document.createElement("div");
   viewer.className = "viewer"; viewer.hidden = true;
   viewer.setAttribute("role", "dialog"); viewer.setAttribute("aria-modal", "true"); viewer.setAttribute("aria-label", "Photo");
-  viewer.innerHTML = '<button class="viewer-close" type="button" aria-label="Close photo">&times;</button><img alt="">';
+  viewer.innerHTML = '<button class="viewer-close" type="button" aria-label="Close photo">&times;</button>' +
+    '<button class="viewer-step prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><img alt="">' +
+    '<button class="viewer-step next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>';
   document.body.append(viewer);
-  const big = viewer.querySelector("img"), closeBtn = viewer.querySelector("button");
+  const big = viewer.querySelector("img"), closeBtn = viewer.querySelector(".viewer-close");
 
   // the photo grows out of its card
   function grow(card) {
@@ -84,15 +98,17 @@
       { transform: "none", opacity: 1 }
     ], { duration: 550, easing: "cubic-bezier(.2, .8, .2, 1)" });
   }
-  async function show(i) {
-    open = (i + cards.length) % cards.length;
+  async function show(i, by = 0) {                       // by: -1 or 1 when moving from the photo already open
+    open = (i + cards.length) % cards.length; spinning = false;
     const card = cards[open], mine = open;
-    big.style.visibility = "hidden";
-    big.src = card.href; big.alt = card.querySelector("img").alt;
-    viewer.hidden = false; closeBtn.focus({ preventScroll: true });
-    try { await big.decode(); } catch (e) { /* a missing file still shows its description */ }
-    if (open !== mine) return;
-    big.style.visibility = ""; grow(card);
+    if (!by) { big.style.visibility = "hidden"; viewer.hidden = false; closeBtn.focus({ preventScroll: true }); }
+    const ready = new Image(); ready.src = card.href;
+    try { await ready.decode(); } catch (e) { /* a missing file still shows its description */ }
+    if (open !== mine) return;                           // closed, or moved on, while this one loaded
+    big.src = card.href; big.alt = card.querySelector("img").alt; big.style.visibility = "";
+    if (!by) grow(card);
+    else if (!still.matches) big.animate([{ transform: `translateX(${by * 28}px)`, opacity: .3 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "ease-out" });
+    [open + 1, open - 1].forEach(n => { new Image().src = cards[(n + cards.length) % cards.length].href; });   // so the arrows feel instant
   }
   function close() {
     const card = cards[open];
@@ -119,7 +135,10 @@
     if (i < 0) return;
     e.preventDefault(); show(i);
   });
-  viewer.addEventListener("click", close);
+  viewer.addEventListener("click", e => {
+    const arrow = e.target.closest(".viewer-step");
+    if (arrow) { const by = arrow.classList.contains("next") ? 1 : -1; show(open + by, by); } else close();
+  });
   document.addEventListener("keydown", e => {
     if (viewer.hidden) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -128,8 +147,11 @@
       return;
     }
     if (e.key === "Escape") close();
-    if (e.key === "ArrowRight") show(open + 1);
-    if (e.key === "ArrowLeft") show(open - 1);
-    if (e.key === "Tab") e.preventDefault();            // the × is the only control while a photo is open
+    if (e.key === "ArrowRight") show(open + 1, 1);
+    if (e.key === "ArrowLeft") show(open - 1, -1);
+    if (e.key === "Tab") {                               // keep the focus on the photo's own buttons
+      const all = [...viewer.querySelectorAll("button")], at = all.indexOf(document.activeElement);
+      e.preventDefault(); all[(at + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus();
+    }
   });
 })();
