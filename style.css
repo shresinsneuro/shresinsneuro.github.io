@@ -299,34 +299,20 @@ main .hb-say { position: absolute; width: 1px; height: 1px; margin: 0; overflow:
   }
 @media (prefers-reduced-motion: reduce) { .hb { transition: none; animation: none; } }
 
-/* ---------- Photography: a slowly turning ring of photos you can drag (photography.js) ---------- */
-.ring-page { background: #000; overflow: hidden; }
-.ring-page .wrap { position: relative; z-index: 2; pointer-events: none; }
-.ring-page .side a { pointer-events: auto; }
-.ring-stage {
-  /* --u is the unit the whole ring is measured in: raise the 590 or 500 for a smaller ring.
-     --w and --h are the size of a card, --r is how far its middle sits from the middle of the ring.
-     --reach is how far the front of the ring is from its middle, in card heights (sets the drag speed) */
-  --u: min((100vw - 190px) / 590, 100vh / 500); --w: 120; --h: 165; --r: 190; --reach: 1.67;
-  position: fixed; inset: 0 0 0 170px; overflow: hidden;
-  perspective: calc(var(--u) * 586); perspective-origin: 50% 46%;
+/* ---------- Photography: a DNA double helix of photos (photography.js sets the sizes and positions) ---------- */
+.helix-page { background: #000; overflow: hidden; }
+.helix-page .wrap { position: relative; z-index: 2; pointer-events: none; }
+.helix-page .side a { pointer-events: auto; }
+.helix-stage {
+  position: fixed; inset: 0 0 0 170px; overflow: hidden; isolation: isolate;
   cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
 }
-.ring-stage.dragging { cursor: grabbing; }
-.ring {
-  position: absolute; left: 50%; top: 46%; width: 0; height: 0;
-  transform-style: preserve-3d; transform: rotateX(-18deg) rotateY(var(--turn, 0deg));
-}
-.ring a {
-  position: absolute; width: calc(var(--u) * var(--w)); height: calc(var(--u) * var(--h));
-  left: calc(var(--u) * var(--w) / -2); top: calc(var(--u) * var(--h) / -2);
-  transform: rotateY(var(--a, 0deg)) translateX(calc(var(--u) * var(--r))); cursor: inherit;
-}
-.ring img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
-.ring .back img { transform: scaleX(-1); }
-.ring a:hover img { filter: brightness(1.15); }
-.ring a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-.ring-page .viewer { background: rgba(0, 0, 0, .78); cursor: zoom-out; padding-left: 84px; padding-right: 84px; }
+.helix-stage.dragging { cursor: grabbing; }
+.helix a { position: absolute; left: 0; top: 0; width: 90px; height: 115px; background: #000; border-radius: 3px; cursor: inherit; will-change: transform; }
+.helix img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 3px; transition: transform .25s; -webkit-user-drag: none; }
+.helix a:hover img { transform: scale(1.1); }
+.helix a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.helix-page .viewer { background: rgba(0, 0, 0, .78); cursor: zoom-out; padding-left: 84px; padding-right: 84px; }
 .viewer-step {
   position: absolute; top: 50%; width: 52px; height: 72px; margin-top: -36px; padding: 0; z-index: 1;
   background: none; border: 0; color: #fff; cursor: pointer; opacity: .75; transition: opacity .2s, color .2s;
@@ -336,8 +322,8 @@ main .hb-say { position: absolute; width: 1px; height: 1px; margin: 0; overflow:
 .viewer-step:hover { opacity: 1; color: var(--gold); }
 .viewer-step:focus-visible { opacity: 1; outline: 1px solid var(--gold); }
 @media (max-width: 640px) {
-  .ring-stage { --u: min(100vw / 480, 100vh / 500); inset: 90px 0 0; }
-  .ring-page .viewer { padding: 56px 12px 96px; }        /* the arrows sit under the photo */
+  .helix-stage { inset: 104px 0 0; }
+  .helix-page .viewer { padding: 56px 12px 96px; }        /* the arrows sit under the photo */
   .viewer-step { top: auto; bottom: 16px; margin: 0; }
   .viewer-step.prev { left: calc(50% - 76px); } .viewer-step.next { right: calc(50% - 76px); }
 }

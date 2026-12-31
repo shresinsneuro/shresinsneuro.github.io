@@ -10,7 +10,7 @@ Plain HTML/CSS. No build step. Hosted on GitHub Pages.
 - `about.html`, `work.html`, `films.html`, `books.html` and `hobbies.html` just forward old links (to the homepage, Work and Revel).
 - `experience.html` is Work: logos of the labs and ventures. Logos live in `images/logos/`; places without one show an empty box. `experience.js` draws the neurons in the background.
 - `experience/` holds pages opened from Work (Heltzer, Biotech GTM). Heltzer's photos are in `images/heltzer/`; `viewer.js` opens them full screen. `flow.js` fits the Biotech GTM flowchart to the page.
-- `photography.html` is Photography: a ring of photos that turns slowly until you click one; you can also drag it. Put photos in `images/photography/` and add one line per photo in the page. `photography.js` handles the turning and dragging, and opens a clicked photo.
+- `photography.html` is Photography: photos arranged as a DNA double helix that turns slowly until you click one; you can also drag it. Put photos in `images/photography/` and add one line per photo in the page. `photography.js` handles the turning and dragging, and opens a clicked photo.
 - `brain.html` is My brain: a 3D model of my brain you can turn. `brain.js` draws `models/brain.glb` with three.js (loaded from a CDN).
 
 - `hobbies.js` draws and runs the hobby widgets on Revel, one per hobby.

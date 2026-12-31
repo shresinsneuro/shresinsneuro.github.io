@@ -1,53 +1,74 @@
-// The ring of photos on Photography. The photos are the links inside #ring, each shown once.
-// The ring turns slowly until a photo is clicked, then stays still. Drag it (or use the arrow keys) to turn it yourself.
+// The photos on Photography, arranged as a DNA double helix. The photos are the links inside #helix, each shown once:
+// the first two are the first pair, the next two the second pair, and so on along the helix.
+// The helix turns slowly until a photo is clicked, then stays still. Drag it (or use the arrow keys) to turn it yourself.
 // An opened photo has left and right arrows to move to the next one without closing it.
 (function () {
-  const SPEED = 5;       // degrees per second
-  const REACH = 28;      // px: a click this close to a thin, edge-on card still counts
+  const SPEED = .2;                  // how fast it turns, in radians per second (.2 is about half a minute per turn)
+  const TWIST = Math.PI * .2;        // how far each pair is turned from the one before it
+  const FRONT = 1.31, EYE = 4.2;     // how much bigger things look at the very front; how far away the viewer is
 
-  const ring = document.getElementById("ring"), stage = ring.parentElement;
-  const cards = [...ring.querySelectorAll("a")];
+  const helix = document.getElementById("helix"), stage = helix.parentElement;
+  const cards = [...helix.querySelectorAll("a")], imgs = cards.map(c => c.querySelector("img"));
   if (!cards.length) return;
+  const pairs = Math.ceil(cards.length / 2);
+  cards.forEach(c => { c.draggable = false; });
 
-  const step = 360 / cards.length;
-  cards.forEach((c, i) => { c.style.setProperty("--a", i * step + "deg"); c.draggable = false; });
-
-  // the ring shows small copies made here: full-size photos would shimmer as they turn, and use a lot of memory
-  cards.forEach(async a => {
-    const img = a.querySelector("img");
+  // the helix shows small copies made here: full-size photos would shimmer as they move, and use a lot of memory
+  imgs.forEach(async img => {
     try {
       await img.decode();
-      const scale = 1.4 * Math.min(2, devicePixelRatio || 1);
-      const w = a.offsetWidth * scale, h = a.offsetHeight * scale;
-      const fit = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      const fit = 420 / Math.min(img.naturalWidth, img.naturalHeight);
       if (fit >= 1) return;                              // already small
       const c = document.createElement("canvas"), x = c.getContext("2d");
-      const thin = .6;                                   // cards are always seen at a slant, so keep fewer pixels across
-      c.width = Math.round(w * thin); c.height = Math.round(h); x.scale(c.width / w, c.height / h);
-      x.imageSmoothingQuality = "high";
-      x.drawImage(img, (w - img.naturalWidth * fit) / 2, (h - img.naturalHeight * fit) / 2, img.naturalWidth * fit, img.naturalHeight * fit);
-      const blob = await new Promise(done => c.toBlob(done, "image/jpeg", .9)), src = URL.createObjectURL(blob);
-      img.src = src; img.style.objectFit = "fill";
+      c.width = Math.round(img.naturalWidth * fit); c.height = Math.round(img.naturalHeight * fit);
+      x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise(done => c.toBlob(done, "image/jpeg", .9));
+      img.src = URL.createObjectURL(blob);
     } catch (e) { /* keep the original */ }
   });
 
-  /* ---------- turning ---------- */
+  /* ---------- the shape ---------- */
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let angle = step / 2 - 90, open = -1;                  // start with the first photo at the front, just right of the middle
+  let phase = .5, open = -1;
+  let W, H, R, gap, cw, ch, ax, ay;                      // R: radius. gap: between pairs. cw, ch: a card. ax, ay: direction of the axis
+
+  // wide windows: the helix lies across the page at a slight slope. Tall ones: it stands upright
+  function measure() {
+    W = stage.clientWidth; H = stage.clientHeight;
+    const wide = W > H * .9, slope = wide ? -.16 : Math.PI / 2;
+    ax = Math.cos(slope); ay = Math.sin(slope);
+    if (wide) {
+      const length = Math.min(W * .62, 780);
+      gap = length / pairs; cw = gap * .76; ch = cw * 1.25;
+      R = Math.min(length * .17, (H / 2 - Math.abs(ay) * length / 2 - 16) / FRONT - ch / 2);
+    } else {
+      gap = H * .74 / pairs; ch = gap * .9; cw = ch * 1.05;
+      R = Math.min(gap * pairs * .17, (W / 2 - 8) / FRONT - cw / 2);
+    }
+    R = Math.max(40, R);
+    cards.forEach(c => { c.style.width = cw + "px"; c.style.height = ch + "px"; });
+    place();
+  }
 
   function place() {
-    ring.style.setProperty("--turn", angle + "deg");
-    // the left half of the ring shows the backs of the cards: flip those so no photo reads mirrored
-    cards.forEach((c, i) => c.classList.toggle("back", Math.cos((angle + i * step) * Math.PI / 180) < 0));
+    cards.forEach((c, i) => {
+      const k = i >> 1, turned = phase + k * TWIST + (i % 2) * Math.PI;   // the two photos of a pair face each other
+      const near = Math.sin(turned), size = EYE / (EYE - near);           // near: 1 at the very front, -1 at the back
+      const along = (k - (pairs - 1) / 2) * gap, off = Math.cos(turned) * R * size;
+      const x = W / 2 + ax * along - ay * off, y = H / 2 + ay * along + ax * off;
+      c.style.transform = `translate(${x - cw / 2}px, ${y - ch / 2}px) scale(${size})`;
+      c.style.zIndex = Math.round(100 + near * 50);
+      imgs[i].style.opacity = .38 + .62 * (near + 1) / 2;
+    });
   }
-  function turn(by) { angle = (angle + by) % 360; place(); }
-  place();
+  function turn(by) { phase = (phase + by) % (2 * Math.PI); place(); }
 
+  /* ---------- turning ---------- */
   let spinning = !still.matches, last = 0;               // never by itself for people who prefer less motion
   function frame(now) {
     if (!spinning) return;
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (!from) turn(SPEED * dt);                         // wait while the ring is held
+    if (!from) turn(-SPEED * dt);                        // wait while the helix is held
     requestAnimationFrame(frame);
   }
 
@@ -55,18 +76,19 @@
   let from = null, dragged = false;
   stage.addEventListener("pointerdown", e => {
     if (e.button || !e.isPrimary) return;
-    from = { id: e.pointerId, x: e.clientX, angle }; dragged = false;
+    from = { id: e.pointerId, x: e.clientX, y: e.clientY, phase }; dragged = false;
   });
   stage.addEventListener("pointermove", e => {
     if (!from || e.pointerId !== from.id) return;
     if (!e.buttons) { drop(); return; }                  // let go outside the window
+    const dx = e.clientX - from.x, dy = e.clientY - from.y;
     if (!dragged) {
-      if (Math.abs(e.clientX - from.x) < 5) return;      // a small wobble is still a click
+      if (Math.hypot(dx, dy) < 5) return;                // a small wobble is still a click
       dragged = true; stage.classList.add("dragging"); stage.setPointerCapture(from.id);
     }
-    // the front of the ring keeps up with the cursor
-    const reach = parseFloat(getComputedStyle(stage).getPropertyValue("--reach")) * cards[0].offsetHeight;
-    angle = (from.angle + (e.clientX - from.x) / reach * 180 / Math.PI) % 360; place();
+    // across the helix: the front follows the cursor. Along it: the twist travels with the cursor
+    const along = dx * ax + dy * ay, across = dy * ax - dx * ay;
+    phase = (from.phase - across / (R * FRONT) - along * TWIST / gap) % (2 * Math.PI); place();
   });
   function drop() {
     from = null; stage.classList.remove("dragging");
@@ -76,7 +98,8 @@
   stage.addEventListener("pointercancel", drop);
   stage.addEventListener("dragstart", e => e.preventDefault());
 
-  requestAnimationFrame(frame);
+  new ResizeObserver(measure).observe(stage);
+  measure(); requestAnimationFrame(frame);
 
   /* ---------- the opened photo ---------- */
   const viewer = document.createElement("div");
@@ -116,22 +139,10 @@
     card.focus({ preventScroll: true });
   }
 
-  // the card under the pointer, or else the nearest one within reach
-  function cardAt(e) {
-    const hit = e.target.closest("#ring a");
-    if (hit) return cards.indexOf(hit);
-    let best = -1, near = REACH;
-    cards.forEach((c, i) => {
-      const r = c.getBoundingClientRect();
-      const d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom));
-      if (d < near) { near = d; best = i; }
-    });
-    return best;
-  }
   stage.addEventListener("click", e => {
     if (dragged) { e.preventDefault(); return; }   // that was a drag, not a click
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;   // let "open in a new tab" work
-    const i = cardAt(e);
+    const i = cards.indexOf(e.target.closest("#helix a"));
     if (i < 0) return;
     e.preventDefault(); show(i);
   });
@@ -142,8 +153,8 @@
   document.addEventListener("keydown", e => {
     if (viewer.hidden) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "ArrowRight") turn(step / 3);
-      if (e.key === "ArrowLeft") turn(-step / 3);
+      if (e.key === "ArrowRight") turn(-TWIST / 2);
+      if (e.key === "ArrowLeft") turn(TWIST / 2);
       return;
     }
     if (e.key === "Escape") close();
