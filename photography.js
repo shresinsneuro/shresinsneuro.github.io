@@ -1,27 +1,17 @@
-// The turning ring of photos on Photography. The photos are the links inside #ring.
-// Click one: the ring stops and the photo opens. Close it (×, Escape or a click) and the ring turns again.
+// The ring of photos on Photography. The photos are the links inside #ring, each shown once.
+// Drag to turn the ring (or use the arrow keys); it stays where you leave it. Click a photo to open it.
 (function () {
-  const SPEED = 5;       // degrees per second
-  const FULL = 56;       // repeat the photos until there are at least this many cards
   const REACH = 28;      // px: a click this close to a thin, edge-on card still counts
 
   const ring = document.getElementById("ring"), stage = ring.parentElement;
-  const photos = [...ring.querySelectorAll("a")];
-  if (!photos.length) return;
+  const cards = [...ring.querySelectorAll("a")];
+  if (!cards.length) return;
 
-  // copies fill the ring; only the first set is reachable by keyboard and screen reader
-  for (let k = Math.ceil(FULL / photos.length); k > 1; k--) {
-    photos.forEach(a => {
-      const copy = a.cloneNode(true);
-      copy.tabIndex = -1; copy.setAttribute("aria-hidden", "true");
-      ring.append(copy);
-    });
-  }
-  const cards = [...ring.children], step = 360 / cards.length;
+  const step = 360 / cards.length;
   cards.forEach((c, i) => { c.style.setProperty("--a", i * step + "deg"); c.draggable = false; });
 
   // the ring shows small copies made here: full-size photos would shimmer as they turn, and use a lot of memory
-  photos.forEach(async (a, p) => {
+  cards.forEach(async a => {
     const img = a.querySelector("img");
     try {
       await img.decode();
@@ -29,38 +19,52 @@
       const w = a.offsetWidth * scale, h = a.offsetHeight * scale;
       const fit = Math.max(w / img.naturalWidth, h / img.naturalHeight);
       if (fit >= 1) return;                              // already small
-      const c = document.createElement("canvas"), x = c.getContext("2d"); 
+      const c = document.createElement("canvas"), x = c.getContext("2d");
       const thin = .6;                                   // cards are always seen at a slant, so keep fewer pixels across
       c.width = Math.round(w * thin); c.height = Math.round(h); x.scale(c.width / w, c.height / h);
       x.imageSmoothingQuality = "high";
       x.drawImage(img, (w - img.naturalWidth * fit) / 2, (h - img.naturalHeight * fit) / 2, img.naturalWidth * fit, img.naturalHeight * fit);
       const blob = await new Promise(done => c.toBlob(done, "image/jpeg", .9)), src = URL.createObjectURL(blob);
-      for (let i = p; i < cards.length; i += photos.length) {
-        const small = cards[i].querySelector("img");
-        small.src = src; small.style.objectFit = "fill";
-      }
+      img.src = src; img.style.objectFit = "fill";
     } catch (e) { /* keep the original */ }
   });
 
-  /* ---------- turning ---------- */
+  /* ---------- turning (only when dragged) ---------- */
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let angle = 0, speed = 0, last = 0, open = -1;
+  let angle = step / 2 - 90, open = -1;                  // start with the first photo at the front, just right of the middle
 
   function place() {
     ring.style.setProperty("--turn", angle + "deg");
     // the left half of the ring shows the backs of the cards: flip those so no photo reads mirrored
     cards.forEach((c, i) => c.classList.toggle("back", Math.cos((angle + i * step) * Math.PI / 180) < 0));
   }
-  function frame(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (open < 0 && !still.matches) {
-      speed += (SPEED - speed) * Math.min(1, dt * 2.5);   // ease back up to speed after a stop
-      angle = (angle + speed * dt) % 360;
-      place();
+  function turn(by) { angle = (angle + by) % 360; place(); }
+  place();
+
+  /* ---------- dragging ---------- */
+  let from = null, dragged = false;
+  stage.addEventListener("pointerdown", e => {
+    if (e.button || !e.isPrimary) return;
+    from = { id: e.pointerId, x: e.clientX, angle }; dragged = false;
+  });
+  stage.addEventListener("pointermove", e => {
+    if (!from || e.pointerId !== from.id) return;
+    if (!e.buttons) { drop(); return; }                  // let go outside the window
+    if (!dragged) {
+      if (Math.abs(e.clientX - from.x) < 5) return;      // a small wobble is still a click
+      dragged = true; stage.classList.add("dragging"); stage.setPointerCapture(from.id);
     }
-    requestAnimationFrame(frame);
+    // the front of the ring keeps up with the cursor
+    const reach = parseFloat(getComputedStyle(stage).getPropertyValue("--reach")) * cards[0].offsetHeight;
+    angle = (from.angle + (e.clientX - from.x) / reach * 180 / Math.PI) % 360; place();
+  });
+  function drop() {
+    from = null; stage.classList.remove("dragging");
+    setTimeout(() => { dragged = false; });              // after the click that ends a drag, which is ignored below
   }
-  place(); requestAnimationFrame(frame);
+  stage.addEventListener("pointerup", drop);
+  stage.addEventListener("pointercancel", drop);
+  stage.addEventListener("dragstart", e => e.preventDefault());
 
   /* ---------- the opened photo ---------- */
   const viewer = document.createElement("div");
@@ -81,7 +85,7 @@
     ], { duration: 550, easing: "cubic-bezier(.2, .8, .2, 1)" });
   }
   async function show(i) {
-    open = (i + cards.length) % cards.length; speed = 0;
+    open = (i + cards.length) % cards.length;
     const card = cards[open], mine = open;
     big.style.visibility = "hidden";
     big.src = card.href; big.alt = card.querySelector("img").alt;
@@ -91,7 +95,7 @@
     big.style.visibility = ""; grow(card);
   }
   function close() {
-    const card = cards[open % photos.length];
+    const card = cards[open];
     viewer.hidden = true; open = -1;
     card.focus({ preventScroll: true });
   }
@@ -109,6 +113,7 @@
     return best;
   }
   stage.addEventListener("click", e => {
+    if (dragged) { e.preventDefault(); return; }   // that was a drag, not a click
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;   // let "open in a new tab" work
     const i = cardAt(e);
     if (i < 0) return;
@@ -116,7 +121,12 @@
   });
   viewer.addEventListener("click", close);
   document.addEventListener("keydown", e => {
-    if (viewer.hidden) return;
+    if (viewer.hidden) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "ArrowRight") turn(step / 3);
+      if (e.key === "ArrowLeft") turn(-step / 3);
+      return;
+    }
     if (e.key === "Escape") close();
     if (e.key === "ArrowRight") show(open + 1);
     if (e.key === "ArrowLeft") show(open - 1);
